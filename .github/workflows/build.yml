@@ -1,0 +1,39 @@
+name: Build and Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Next version
+        run: |
+          git fetch --tags --force
+          last=$(git tag -l 'v0.*b' | sed -E 's/^v0\.([0-9]+)b$/\1/' | grep -E '^[0-9]+$' | sort -n | tail -1)
+          if [ -z "$last" ]; then next=2; else next=$((last + 1)); fi
+          echo "VERSION_CODE=$next" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=0.${next}b" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle assembleDebug
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="BatteryWidget-${VERSION_NAME}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          gh release create "v${VERSION_NAME}" "$apk" --target "$GITHUB_SHA" \
+            --title "Виджет батареи ${VERSION_NAME}" --generate-notes --latest

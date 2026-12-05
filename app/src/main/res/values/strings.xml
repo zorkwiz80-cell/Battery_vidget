@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Виджет батареи</string>
+    <string name="vertical">Батарея: вертикальный</string>
+    <string name="horizontal">Батарея: горизонтальный</string>
+</resources>

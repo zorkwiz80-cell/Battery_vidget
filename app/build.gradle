@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.example.batterywidget'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.example.batterywidget'
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('VERSION_CODE') ?: '2').toInteger())
+        versionName System.getenv('VERSION_NAME') ?: '0.2b'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
