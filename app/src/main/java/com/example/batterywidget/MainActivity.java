@@ -19,6 +19,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -70,6 +71,33 @@ public class MainActivity extends Activity {
         status = new TextView(this);
         status.setText("Сейчас: " + Weather.city(this));
         root.addView(status);
+
+        final TextView transpText = new TextView(this);
+        transpText.setTextSize(17);
+        transpText.setPadding(0, pad, 0, 0);
+        int transp = Weather.settings(this).getInt("transp", 30);
+        transpText.setText("Прозрачность фона виджета: " + transp + "%");
+        root.addView(transpText);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(80);
+        bar.setProgress(transp);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar b, int value, boolean fromUser) {
+                transpText.setText("Прозрачность фона виджета: " + value + "%");
+                Weather.settings(MainActivity.this).edit().putInt("transp", value).apply();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar b) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar b) {
+                Widgets.updateAll(MainActivity.this);
+            }
+        });
+        root.addView(bar);
 
         Switch live = new Switch(this);
         live.setText("Мгновенное обновление (с уведомлением)");

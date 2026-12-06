@@ -2,3 +2,5 @@
 build/
 *.iml
 local.properties
+*.jks
+*.keystore

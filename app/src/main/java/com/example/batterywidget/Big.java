@@ -43,6 +43,8 @@ final class Big {
             v.setImageViewResource(R.id.wicon, R.drawable.w_cloud);
             v.setTextViewText(R.id.wdesc, "Нет данных о погоде");
         }
+        int transparency = Weather.settings(c).getInt("transp", 30);
+        v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
         v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         m.updateAppWidget(ids, v);

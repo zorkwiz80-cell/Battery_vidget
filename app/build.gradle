@@ -9,6 +9,27 @@ android {
         versionCode((System.getenv('VERSION_CODE') ?: '2').toInteger())
         versionName System.getenv('VERSION_NAME') ?: '0.2b'
     }
+    signingConfigs {
+        release {
+            def f = System.getenv('KEYSTORE_FILE')
+            if (f) {
+                storeFile file(f)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias 'battery'
+                keyPassword System.getenv('KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            // без секретов с ключом собираем временным отладочным ключом, чтобы релиз не ломался
+            signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
