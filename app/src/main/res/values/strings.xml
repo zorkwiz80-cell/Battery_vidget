@@ -3,5 +3,5 @@
     <string name="app_name">Виджет батареи</string>
     <string name="vertical">Батарея: вертикальный</string>
     <string name="horizontal">Батарея: горизонтальный</string>
-    <string name="big">Время, батарея, погода</string>
+    <string name="big">⠀</string>
 </resources>
