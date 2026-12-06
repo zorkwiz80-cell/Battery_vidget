@@ -9,5 +9,6 @@ public class BaseWidget extends AppWidgetProvider {
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         Widgets.schedule(c);
         Widgets.updateAll(c);
+        Weather.request(c);
     }
 }

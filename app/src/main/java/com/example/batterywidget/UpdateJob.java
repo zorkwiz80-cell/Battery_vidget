@@ -5,9 +5,14 @@ import android.app.job.JobService;
 
 public class UpdateJob extends JobService {
     @Override
-    public boolean onStartJob(JobParameters p) {
-        Widgets.updateAll(this);
-        return false;
+    public boolean onStartJob(final JobParameters p) {
+        final boolean force = p.getJobId() == Weather.JOB_NOW;
+        new Thread(() -> {
+            Weather.refresh(this, force);
+            Widgets.updateAll(this);
+            jobFinished(p, false);
+        }).start();
+        return true;
     }
 
     @Override

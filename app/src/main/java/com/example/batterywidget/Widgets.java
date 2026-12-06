@@ -38,6 +38,7 @@ final class Widgets {
 
         update(c, VerticalWidget.class, drawVertical(level, charging));
         update(c, HorizontalWidget.class, drawHorizontal(level, charging, info));
+        Big.update(c, level, charging);
     }
 
     private static void update(Context c, Class<?> cls, Bitmap bitmap) {

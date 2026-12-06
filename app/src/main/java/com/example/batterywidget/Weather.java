@@ -1,0 +1,122 @@
+package com.example.batterywidget;
+
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+
+/** Погода из Open-Meteo (без ключа) и настройки города. */
+final class Weather {
+    static final int JOB_NOW = 2;
+
+    static SharedPreferences settings(Context c) {
+        return c.getSharedPreferences("settings", Context.MODE_PRIVATE);
+    }
+
+    static SharedPreferences data(Context c) {
+        return c.getSharedPreferences("weather", Context.MODE_PRIVATE);
+    }
+
+    static String city(Context c) {
+        return settings(c).getString("city", "Самара");
+    }
+
+    static void saveLocation(Context c, String lat, String lon, String city) {
+        settings(c).edit().putString("lat", lat).putString("lon", lon).putString("city", city).apply();
+        data(c).edit().putLong("time", 0).apply();
+    }
+
+    private static String get(String address) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(address).openConnection();
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(10000);
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = r.readLine()) != null) sb.append(line);
+            return sb.toString();
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    /** Ищет город по названию. Возвращает {широта, долгота, название} или null. */
+    static String[] geocode(String name) {
+        try {
+            String json = get("https://geocoding-api.open-meteo.com/v1/search?count=1&language=ru&format=json&name="
+                    + URLEncoder.encode(name, "UTF-8"));
+            JSONArray results = new JSONObject(json).optJSONArray("results");
+            if (results == null || results.length() == 0) return null;
+            JSONObject o = results.getJSONObject(0);
+            return new String[]{String.valueOf(o.getDouble("latitude")),
+                    String.valueOf(o.getDouble("longitude")), o.optString("name", name)};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Загружает погоду, если данные старше 25 минут или force. */
+    static void refresh(Context c, boolean force) {
+        SharedPreferences d = data(c);
+        if (!force && System.currentTimeMillis() - d.getLong("time", 0) < 25 * 60 * 1000L) return;
+        SharedPreferences s = settings(c);
+        String lat = s.getString("lat", "53.2001");
+        String lon = s.getString("lon", "50.15");
+        try {
+            String json = get("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+                    + "&current=temperature_2m,weather_code,is_day&timezone=auto");
+            JSONObject cur = new JSONObject(json).getJSONObject("current");
+            d.edit().putInt("temp", (int) Math.round(cur.getDouble("temperature_2m")))
+                    .putInt("code", cur.getInt("weather_code"))
+                    .putBoolean("day", cur.optInt("is_day", 1) == 1)
+                    .putLong("time", System.currentTimeMillis())
+                    .putBoolean("has", true)
+                    .apply();
+        } catch (Exception ignored) {
+            // оставляем прежние данные
+        }
+    }
+
+    /** Просит систему обновить погоду как только появится сеть. */
+    static void request(Context c) {
+        JobScheduler js = c.getSystemService(JobScheduler.class);
+        js.schedule(new JobInfo.Builder(JOB_NOW, new ComponentName(c, UpdateJob.class))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setOverrideDeadline(3000)
+                .build());
+    }
+
+    static String describe(int code) {
+        if (code == 0) return "Ясно";
+        if (code == 1 || code == 2) return "Малооблачно";
+        if (code == 3) return "Облачно";
+        if (code == 45 || code == 48) return "Туман";
+        if (code >= 51 && code <= 57) return "Морось";
+        if (code >= 61 && code <= 67) return "Дождь";
+        if (code >= 71 && code <= 77) return "Снег";
+        if (code >= 80 && code <= 82) return "Ливень";
+        if (code == 85 || code == 86) return "Снегопад";
+        if (code >= 95) return "Гроза";
+        return "Облачно";
+    }
+
+    static int icon(int code, boolean day) {
+        if (code == 0) return day ? R.drawable.w_sun : R.drawable.w_moon;
+        if (code == 1 || code == 2) return R.drawable.w_partly;
+        if (code == 45 || code == 48) return R.drawable.w_fog;
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return R.drawable.w_rain;
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return R.drawable.w_snow;
+        if (code >= 95) return R.drawable.w_thunder;
+        return R.drawable.w_cloud;
+    }
+}
