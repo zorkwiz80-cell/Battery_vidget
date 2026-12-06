@@ -31,8 +31,13 @@ final class Weather {
         return settings(c).getString("city", "Самара");
     }
 
-    static void saveLocation(Context c, String lat, String lon, String city) {
-        settings(c).edit().putString("lat", lat).putString("lon", lon).putString("city", city).apply();
+    static String region(Context c) {
+        return settings(c).getString("region", "");
+    }
+
+    static void saveLocation(Context c, String lat, String lon, String city, String region) {
+        settings(c).edit().putString("lat", lat).putString("lon", lon).putString("city", city)
+                .putString("region", region).apply();
         data(c).edit().putLong("time", 0).apply();
     }
 
@@ -60,6 +65,33 @@ final class Weather {
             JSONObject o = results.getJSONObject(0);
             return new String[]{String.valueOf(o.getDouble("latitude")),
                     String.valueOf(o.getDouble("longitude")), o.optString("name", name)};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Ищет места по названию: до 8 вариантов {широта, долгота, название, область и страна}. null при ошибке сети. */
+    static java.util.List<String[]> search(String name) {
+        try {
+            String json = get("https://geocoding-api.open-meteo.com/v1/search?count=8&language=ru&format=json&name="
+                    + URLEncoder.encode(name, "UTF-8"));
+            JSONArray results = new JSONObject(json).optJSONArray("results");
+            java.util.List<String[]> out = new java.util.ArrayList<>();
+            if (results == null) return out;
+            for (int i = 0; i < results.length(); i++) {
+                JSONObject o = results.getJSONObject(i);
+                StringBuilder region = new StringBuilder();
+                for (String k : new String[]{"admin2", "admin1", "country"}) {
+                    String v = o.optString(k, "");
+                    if (!v.isEmpty() && region.indexOf(v) < 0) {
+                        if (region.length() > 0) region.append(", ");
+                        region.append(v);
+                    }
+                }
+                out.add(new String[]{String.valueOf(o.getDouble("latitude")),
+                        String.valueOf(o.getDouble("longitude")), o.optString("name", name), region.toString()});
+            }
+            return out;
         } catch (Exception e) {
             return null;
         }
