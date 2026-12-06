@@ -193,25 +193,39 @@ public class SettingsActivity extends Activity {
             return;
         }
         status.setText("Определяю местоположение, это может занять до минуты…");
+        final boolean[] done = {false};
+        final Location fallback = best;
+        final android.os.Handler handler = new android.os.Handler(Looper.getMainLooper());
+        final LocationListener listener = new LocationListener() {
+            @Override
+            public void onLocationChanged(Location l) {
+                if (done[0]) return;
+                done[0] = true;
+                handler.removeCallbacksAndMessages(null);
+                useLocation(l);
+            }
+
+            @Override
+            public void onStatusChanged(String p, int s, Bundle e) {
+            }
+
+            @Override
+            public void onProviderEnabled(String p) {
+            }
+
+            @Override
+            public void onProviderDisabled(String p) {
+            }
+        };
         try {
-            lm.requestSingleUpdate(provider, new LocationListener() {
-                @Override
-                public void onLocationChanged(Location l) {
-                    useLocation(l);
-                }
-
-                @Override
-                public void onStatusChanged(String p, int s, Bundle e) {
-                }
-
-                @Override
-                public void onProviderEnabled(String p) {
-                }
-
-                @Override
-                public void onProviderDisabled(String p) {
-                }
-            }, Looper.getMainLooper());
+            lm.requestSingleUpdate(provider, listener, Looper.getMainLooper());
+            handler.postDelayed(() -> {
+                if (done[0]) return;
+                done[0] = true;
+                lm.removeUpdates(listener);
+                if (fallback != null) useLocation(fallback);
+                else status.setText("Не удалось определить местоположение за 45 секунд. Выйдите на открытое место или введите место вручную");
+            }, 45000);
         } catch (Exception e) {
             status.setText("Не удалось определить местоположение. Введите место вручную");
         }
