@@ -119,6 +119,16 @@
             android:maxLines="1"
             android:textColor="#A8A8AE"
             android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/wcity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="#A8A8AE"
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>
 </FrameLayout>

@@ -37,11 +37,13 @@ final class Big {
             int code = d.getInt("code", 3);
             v.setTextViewText(R.id.temp, (t < 0 ? "−" : "") + Math.abs(t) + "°");
             v.setImageViewResource(R.id.wicon, Weather.icon(code, d.getBoolean("day", true)));
-            v.setTextViewText(R.id.wdesc, Weather.describe(code) + (city.isEmpty() ? "" : ", " + city));
+            v.setTextViewText(R.id.wdesc, Weather.describe(code));
+            v.setTextViewText(R.id.wcity, city);
         } else {
             v.setTextViewText(R.id.temp, "—");
             v.setImageViewResource(R.id.wicon, R.drawable.w_cloud);
             v.setTextViewText(R.id.wdesc, "Нет данных о погоде");
+            v.setTextViewText(R.id.wcity, city);
         }
         int transparency = Weather.settings(c).getInt("transp", 30);
         v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
