@@ -63,12 +63,13 @@ public class SettingsActivity extends Activity {
         root.addView(status);
 
         // ----- батарейка -----
-        root.addView(text("Батарейка", 19, true));
+        final TextView batteryTitle = text("Батарейка", 19, true);
+        root.addView(batteryTitle);
         root.addView(text("Вид", 15, false));
         root.addView(spinner(new String[]{"Стеклянный шар", "Батарейка с жидкостью", "Кольцо из 5 сегментов"}, "style", 0));
         root.addView(text("Цвет жидкости", 15, false));
         root.addView(spinner(new String[]{"По заряду: красный, оранжевый, зелёный", "Зелёный", "Синий", "Фиолетовый"}, "colormode", 0));
-        root.addView(toggle("Анимация жидкости (около 3 кадров в секунду)", "anim", true));
+        root.addView(toggle("Плавная анимация жидкости (больше расходует заряд)", "anim", true));
         root.addView(toggle("Показывать проценты", "pct", true));
         root.addView(toggle("Показывать деления (шар и батарейка)", "ticks", true));
 
@@ -84,6 +85,10 @@ public class SettingsActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         showCurrent();
+        if ("battery".equals(getIntent().getStringExtra("section"))) {
+            final ScrollView sv = scroll;
+            sv.post(() -> sv.scrollTo(0, batteryTitle.getTop()));
+        }
     }
 
     private TextView text(String s, int sp, boolean bold) {

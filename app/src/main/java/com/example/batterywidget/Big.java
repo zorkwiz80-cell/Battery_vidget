@@ -22,13 +22,25 @@ import android.widget.RemoteViews;
 
 /** Большой виджет: время слева, батарейка по центру, погода справа. */
 final class Big {
-    private static final int W = 304;
-    private static final int H = 256;
-    /** Кадров анимации жидкости и пауза между ними (мс): около 3 кадров в секунду. */
-    private static final int FRAMES = 6;
+    private static final int W = 228;
+    private static final int H = 192;
+    private static final float K = H / 256f;
+    /** Кадров анимации жидкости: 30 кадров с паузой 70 мс, цикл около 2 секунд. */
+    private static final int FRAMES = 30;
 
     static final String[] DATE_FORMATS = {"EEE, d MMMM", "d MMMM", "dd.MM.yyyy"};
-    private static final int[] FRAME_IDS = {R.id.f0, R.id.f1, R.id.f2, R.id.f3, R.id.f4, R.id.f5};
+    private static int[] frameIds;
+
+    private static int[] frameIds(Context c) {
+        if (frameIds == null) {
+            int[] ids = new int[FRAMES];
+            for (int i = 0; i < FRAMES; i++) {
+                ids[i] = c.getResources().getIdentifier("f" + i, "id", c.getPackageName());
+            }
+            frameIds = ids;
+        }
+        return frameIds;
+    }
 
     static void update(Context c, int level, boolean charging) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
@@ -45,8 +57,9 @@ final class Big {
         int colorMode = st.getInt("colormode", 0);
         boolean pct = st.getBoolean("pct", true);
         if (anim) {
+            int[] ids2 = frameIds(c);
             for (int i = 0; i < FRAMES; i++) {
-                v.setImageViewBitmap(FRAME_IDS[i], graphic(level, charging, style, ticks, colorMode, pct, i / (float) FRAMES));
+                v.setImageViewBitmap(ids2[i], graphic(level, charging, style, ticks, colorMode, pct, i / (float) FRAMES));
             }
         } else {
             v.setImageViewBitmap(R.id.orb, graphic(level, charging, style, ticks, colorMode, pct, 0f));
@@ -82,7 +95,13 @@ final class Big {
 
         int transparency = st.getInt("transp", 30);
         v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
-        v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
+        // нажатия: время и дата открывают будильник, батарейка открывает настройки батарейки,
+        // шестерёнка открывает настройки; на погоду и фон нажатие ничего не делает
+        Intent alarm = new Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        v.setOnClickPendingIntent(R.id.clock, PendingIntent.getActivity(c, 3, alarm,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        Intent battery = new Intent(c, SettingsActivity.class).putExtra("section", "battery");
+        v.setOnClickPendingIntent(R.id.batt, PendingIntent.getActivity(c, 2, battery,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         v.setOnClickPendingIntent(R.id.gear, PendingIntent.getActivity(c, 1, new Intent(c, SettingsActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
@@ -199,7 +218,7 @@ final class Big {
 
         Paint glow = fill(hsl(h, 0.85f, 0.55f));
         glow.setAlpha(140);
-        glow.setMaskFilter(new BlurMaskFilter(14, BlurMaskFilter.Blur.NORMAL));
+        glow.setMaskFilter(new BlurMaskFilter(14 * K, BlurMaskFilter.Blur.NORMAL));
         c.drawCircle(50, 50, 42, glow);
 
         Path circle = new Path();
@@ -279,7 +298,7 @@ final class Big {
 
         Paint glow = fill(hsl(h, 0.85f, 0.55f));
         glow.setAlpha(140);
-        glow.setMaskFilter(new BlurMaskFilter(12, BlurMaskFilter.Blur.NORMAL));
+        glow.setMaskFilter(new BlurMaskFilter(12 * K, BlurMaskFilter.Blur.NORMAL));
         c.drawRoundRect(body, 12, 12, glow);
 
         Path clip = new Path();
@@ -362,7 +381,7 @@ final class Big {
             float pulse = frac < 1f ? (float) (0.75 + 0.25 * Math.sin(2 * Math.PI * phase)) : 1f;
             Paint glow = stroke(color, 10);
             glow.setAlpha((int) (110 * pulse));
-            glow.setMaskFilter(new BlurMaskFilter(8, BlurMaskFilter.Blur.NORMAL));
+            glow.setMaskFilter(new BlurMaskFilter(8 * K, BlurMaskFilter.Blur.NORMAL));
             c.drawArc(r, -86 + 72 * i, 64 * frac, false, glow);
             Paint arc = stroke(color, 10);
             arc.setAlpha((int) (255 * pulse));

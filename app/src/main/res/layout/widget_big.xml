@@ -23,6 +23,7 @@
     android:paddingBottom="10dp">
 
     <LinearLayout
+        android:id="@+id/clock"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
@@ -55,6 +56,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/batt"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
@@ -68,7 +70,7 @@
             android:layout_height="64dp"
             android:autoStart="true"
             android:contentDescription="Заряд батареи"
-            android:flipInterval="300">
+            android:flipInterval="70">
             <ImageView
                 android:id="@+id/f0"
                 android:layout_width="match_parent"
@@ -96,6 +98,126 @@
                 android:scaleType="fitCenter" />
             <ImageView
                 android:id="@+id/f5"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f6"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f7"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f8"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f9"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f10"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f11"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f12"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f13"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f14"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f15"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f16"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f17"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f18"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f19"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f20"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f21"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f22"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f23"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f24"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f25"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f26"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f27"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f28"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+            <ImageView
+                android:id="@+id/f29"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="fitCenter" />
