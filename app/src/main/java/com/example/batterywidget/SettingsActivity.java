@@ -2,6 +2,11 @@ package com.example.batterywidget;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import java.util.ArrayList;
+import java.util.Collections;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.location.Address;
@@ -34,6 +39,7 @@ public class SettingsActivity extends Activity {
     private EditText query;
     private LinearLayout results;
     private int pad;
+    private Button clockButton;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -80,15 +86,51 @@ public class SettingsActivity extends Activity {
         root.addView(text("Формат даты", 15, false));
         root.addView(spinner(new String[]{"вс, 6 декабря", "6 декабря", "06.12.2026"}, "datefmt", 0));
 
+        // ----- часы -----
+        final TextView clockTitle = text("Часы", 19, true);
+        root.addView(clockTitle);
+        root.addView(text("Что открывать при нажатии на время", 15, false));
+        clockButton = button(clockLabel(), this::pickClock);
+        root.addView(clockButton);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         scroll.addView(root);
         setContentView(scroll);
         showCurrent();
-        if ("battery".equals(getIntent().getStringExtra("section"))) {
-            final ScrollView sv = scroll;
-            sv.post(() -> sv.scrollTo(0, batteryTitle.getTop()));
+        final String section = getIntent().getStringExtra("section");
+        final ScrollView sv = scroll;
+        if ("battery".equals(section)) sv.post(() -> sv.scrollTo(0, batteryTitle.getTop()));
+        else if ("clock".equals(section)) sv.post(() -> sv.scrollTo(0, clockTitle.getTop()));
+    }
+
+    private String clockLabel() {
+        String pkg = Weather.settings(this).getString("clockpkg", "");
+        if (pkg.isEmpty()) return "Автоматически (стандартный будильник)";
+        try {
+            return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            return pkg;
         }
+    }
+
+    private void pickClock() {
+        final PackageManager pm = getPackageManager();
+        Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        final List<ResolveInfo> apps = new ArrayList<>(pm.queryIntentActivities(main, 0));
+        Collections.sort(apps, (a, b) -> String.valueOf(a.loadLabel(pm)).compareToIgnoreCase(String.valueOf(b.loadLabel(pm))));
+        String[] names = new String[apps.size() + 1];
+        names[0] = "Автоматически (стандартный будильник)";
+        for (int i = 0; i < apps.size(); i++) names[i + 1] = String.valueOf(apps.get(i).loadLabel(pm));
+        new AlertDialog.Builder(this)
+                .setTitle("Приложение для часов")
+                .setItems(names, (d, which) -> {
+                    String pkg = which == 0 ? "" : apps.get(which - 1).activityInfo.packageName;
+                    Weather.settings(this).edit().putString("clockpkg", pkg).apply();
+                    clockButton.setText(clockLabel());
+                    Widgets.updateAll(this);
+                })
+                .show();
     }
 
     private TextView text(String s, int sp, boolean bold) {

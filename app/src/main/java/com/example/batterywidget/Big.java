@@ -93,11 +93,11 @@ final class Big {
             v.setTextViewText(R.id.wcity, city);
         }
 
-        int transparency = st.getInt("transp", 30);
+        int transparency = st.getInt("transp2", 50);
         v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
         // нажатия: время и дата открывают будильник, батарейка открывает настройки батарейки,
         // шестерёнка открывает настройки; на погоду и фон нажатие ничего не делает
-        Intent alarm = new Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent alarm = Clock.alarmIntent(c);
         v.setOnClickPendingIntent(R.id.clock, PendingIntent.getActivity(c, 3, alarm,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         Intent battery = new Intent(c, SettingsActivity.class).putExtra("section", "battery");

@@ -40,7 +40,7 @@ public class MainActivity extends Activity {
         final TextView transpText = new TextView(this);
         transpText.setTextSize(17);
         transpText.setPadding(0, pad, 0, 0);
-        int transp = Weather.settings(this).getInt("transp", 30);
+        int transp = Weather.settings(this).getInt("transp2", 50);
         transpText.setText("Прозрачность фона виджета: " + transp + "%");
         root.addView(transpText);
         SeekBar bar = new SeekBar(this);
@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar b, int value, boolean fromUser) {
                 transpText.setText("Прозрачность фона виджета: " + value + "%");
-                Weather.settings(MainActivity.this).edit().putInt("transp", value).apply();
+                Weather.settings(MainActivity.this).edit().putInt("transp2", value).apply();
             }
 
             @Override
