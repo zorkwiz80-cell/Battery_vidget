@@ -30,6 +30,7 @@
         android:orientation="vertical">
 
         <TextClock
+            android:id="@+id/time"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:autoSizeMaxTextSize="42sp"
@@ -43,6 +44,7 @@
             android:textStyle="bold" />
 
         <TextClock
+            android:id="@+id/date"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:format12Hour="EEE, d MMMM"
@@ -62,7 +64,7 @@
 
         <ImageView
             android:id="@+id/orb"
-            android:layout_width="64dp"
+            android:layout_width="76dp"
             android:layout_height="64dp"
             android:contentDescription="Заряд батареи"
             android:scaleType="fitCenter" />
