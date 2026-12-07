@@ -16,15 +16,19 @@ import android.graphics.Path;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.view.View;
 import android.widget.RemoteViews;
 
 /** Большой виджет: время слева, батарейка по центру, погода справа. */
 final class Big {
-    private static final int W = 380;
-    private static final int H = 320;
+    private static final int W = 304;
+    private static final int H = 256;
+    /** Кадров анимации жидкости и пауза между ними (мс): около 3 кадров в секунду. */
+    private static final int FRAMES = 6;
 
     static final String[] DATE_FORMATS = {"EEE, d MMMM", "d MMMM", "dd.MM.yyyy"};
+    private static final int[] FRAME_IDS = {R.id.f0, R.id.f1, R.id.f2, R.id.f3, R.id.f4, R.id.f5};
 
     static void update(Context c, int level, boolean charging) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
@@ -32,13 +36,23 @@ final class Big {
         if (ids.length == 0) return;
 
         SharedPreferences st = Weather.settings(c);
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_big);
+        boolean anim = st.getBoolean("anim", true);
+        RemoteViews v = new RemoteViews(c.getPackageName(), anim ? R.layout.widget_big : R.layout.widget_big_static);
 
-        // батарейка
-        v.setImageViewBitmap(R.id.orb, graphic(level, charging, st.getInt("style", 0),
-                st.getBoolean("ticks", true), st.getInt("colormode", 0)));
+        // батарейка: 0 шар, 1 батарейка с жидкостью, 2 кольцо
+        int style = st.getInt("style", 0);
+        boolean ticks = st.getBoolean("ticks", true);
+        int colorMode = st.getInt("colormode", 0);
+        boolean pct = st.getBoolean("pct", true);
+        if (anim) {
+            for (int i = 0; i < FRAMES; i++) {
+                v.setImageViewBitmap(FRAME_IDS[i], graphic(level, charging, style, ticks, colorMode, pct, i / (float) FRAMES));
+            }
+        } else {
+            v.setImageViewBitmap(R.id.orb, graphic(level, charging, style, ticks, colorMode, pct, 0f));
+        }
         v.setTextViewText(R.id.pct, level + "%" + (charging ? " ⚡" : ""));
-        v.setViewVisibility(R.id.pct, st.getBoolean("pct", true) ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.pct, pct && style != 2 ? View.VISIBLE : View.GONE);
 
         // время и дата
         String timeFormat = st.getBoolean("h24", true) ? "HH:mm" : "h:mm a";
@@ -110,6 +124,7 @@ final class Big {
         return p;
     }
 
+    /** Горизонтальная волна: поверхность на высоте y, период period, размах amp. */
     private static Path wave(float y, float startX, float period, float amp, boolean up, int count, float bottom) {
         Path p = new Path();
         p.moveTo(startX, y);
@@ -125,29 +140,19 @@ final class Big {
         return p;
     }
 
-    /** style: 0 шар, 1 горизонтальная пробирка, 2 вертикальная пробирка. */
-    static Bitmap graphic(int level, boolean charging, int style, boolean ticks, int colorMode) {
-        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(bm);
-        float h = hue(level, colorMode);
-        if (style == 1) {
-            float s = W / 100f;
-            c.translate(0, (H - 40 * s) / 2f);
-            c.scale(s, s);
-            c.translate(100, 0);
-            c.rotate(90);
-            drawTube(c, level, charging, h, ticks);
-        } else if (style == 2) {
-            float s = H / 100f;
-            c.translate((W - 40 * s) / 2f, 0);
-            c.scale(s, s);
-            drawTube(c, level, charging, h, ticks);
-        } else {
-            c.translate((W - H) / 2f, 0);
-            c.scale(H / 100f, H / 100f);
-            drawOrb(c, level, charging, h, ticks);
+    /** Вертикальная волна у края жидкости в батарейке: край на x, область слева закрашена. */
+    private static Path edgeWave(float x, boolean right) {
+        Path p = new Path();
+        p.moveTo(-20, -40);
+        p.lineTo(x, -40);
+        for (int i = 0; i < 10; i++) {
+            float sign = (i % 2 == 0) == right ? 5 : -5;
+            float y0 = -40 + 15 * i;
+            p.quadTo(x + sign, y0 + 7.5f, x, y0 + 15);
         }
-        return bm;
+        p.lineTo(-20, 110);
+        p.close();
+        return p;
     }
 
     private static Path boltPath(float[] pts) {
@@ -158,15 +163,43 @@ final class Big {
         return bolt;
     }
 
+    /** phase 0..1: положение волн в цикле анимации. style: 0 шар, 1 батарейка, 2 кольцо. */
+    static Bitmap graphic(int level, boolean charging, int style, boolean ticks, int colorMode, boolean showPct, float phase) {
+        Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        float h = hue(level, colorMode);
+        if (style == 1) {
+            float s = W / 100f;
+            c.translate(0, (H - 60 * s) / 2f);
+            c.scale(s, s);
+            drawBattery(c, level, charging, h, ticks, phase);
+        } else {
+            c.translate((W - H) / 2f, 0);
+            c.scale(H / 100f, H / 100f);
+            if (style == 2) drawRing(c, level, charging, h, showPct, phase);
+            else drawOrb(c, level, charging, h, ticks, phase);
+        }
+        return bm;
+    }
+
+    private static void bubble(Canvas c, float x, float y0, float y1, float offset, float r, float phase, float surface) {
+        float t = (phase + offset) % 1f;
+        float cy = y0 + (y1 - y0) * t;
+        if (cy < surface + 5) return;
+        Paint b = fill(Color.WHITE);
+        b.setAlpha((int) (140 * Math.sin(Math.PI * t)));
+        c.drawCircle(x, cy, r, b);
+    }
+
     /** Шар в координатах 100x100. */
-    private static void drawOrb(Canvas c, int level, boolean charging, float h, boolean ticks) {
+    private static void drawOrb(Canvas c, int level, boolean charging, float h, boolean ticks, float phase) {
         int top = hsl(h, 0.85f, 0.62f);
         int bot = hsl(h, 0.85f, 0.40f);
         float y = 94 - level * 0.88f;
 
         Paint glow = fill(hsl(h, 0.85f, 0.55f));
         glow.setAlpha(140);
-        glow.setMaskFilter(new BlurMaskFilter(16, BlurMaskFilter.Blur.NORMAL));
+        glow.setMaskFilter(new BlurMaskFilter(14, BlurMaskFilter.Blur.NORMAL));
         c.drawCircle(50, 50, 42, glow);
 
         Path circle = new Path();
@@ -178,24 +211,32 @@ final class Big {
         glass.setAlpha(18);
         c.drawCircle(50, 50, 44, glass);
 
-        Shader liquid = new LinearGradient(0, y - 5, 0, 110, top, bot, Shader.TileMode.CLAMP);
+        // жидкость слегка покачивается, поверхность бежит волной
+        c.save();
+        c.rotate(4f * (float) Math.sin(2 * Math.PI * phase), 50, 50);
+        Shader liquid = new LinearGradient(0, y - 8, 0, 120, top, bot, Shader.TileMode.CLAMP);
         Paint back = fill(Color.WHITE);
         back.setShader(liquid);
         back.setAlpha(140);
-        c.drawPath(wave(y - 2.5f, -12, 15, 5, false, 9, 110), back);
+        c.save();
+        c.translate(-30 + 30 * phase, 0);
+        c.drawPath(wave(y - 2.5f, -50, 15, 5, false, 13, 130), back);
+        c.restore();
 
         Paint front = fill(Color.WHITE);
         front.setShader(liquid);
-        c.drawPath(wave(y, -20, 15, 5, true, 9, 110), front);
         Paint edge = stroke(Color.WHITE, 1.2f);
         edge.setAlpha(128);
-        c.drawPath(wave(y, -20, 15, 5, true, 9, 110), edge);
+        c.save();
+        c.translate(-30 * phase, 0);
+        c.drawPath(wave(y, -50, 15, 5, true, 13, 130), front);
+        c.drawPath(wave(y, -50, 15, 5, true, 13, 130), edge);
+        c.restore();
+        c.restore();
 
-        Paint bubble = fill(Color.WHITE);
-        bubble.setAlpha(128);
-        if (78 > y + 6) c.drawCircle(38, 78, 3, bubble);
-        if (68 > y + 6) c.drawCircle(58, 68, 2, bubble);
-        if (56 > y + 6) c.drawCircle(46, 56, 2.4f, bubble);
+        bubble(c, 38, 84, 44, 0f, 3f, phase, y);
+        bubble(c, 58, 80, 44, 0.45f, 2f, phase, y);
+        bubble(c, 47, 86, 50, 0.75f, 2.4f, phase, y);
 
         if (ticks) {
             Paint tick = stroke(Color.WHITE, 1.2f);
@@ -229,75 +270,116 @@ final class Big {
         c.drawCircle(50, 50, 44, outline);
     }
 
-    /** Пробирка в координатах 40x100 (вертикально). */
-    private static void drawTube(Canvas c, int level, boolean charging, float h, boolean ticks) {
+    /** Батарейка с жидкостью в координатах 100x60: жидкость заполняет её слева направо. */
+    private static void drawBattery(Canvas c, int level, boolean charging, float h, boolean ticks, float phase) {
         int top = hsl(h, 0.85f, 0.62f);
         int bot = hsl(h, 0.85f, 0.40f);
-        float y = 93 - level * 0.85f;
-
-        Path body = new Path();
-        body.moveTo(7, 8);
-        body.lineTo(7, 80);
-        body.arcTo(new RectF(7, 67, 33, 93), 180, -180);
-        body.lineTo(33, 8);
-        body.close();
+        float fx = 6 + 80 * level / 100f;
+        RectF body = new RectF(6, 8, 86, 52);
 
         Paint glow = fill(hsl(h, 0.85f, 0.55f));
         glow.setAlpha(140);
-        glow.setMaskFilter(new BlurMaskFilter(14, BlurMaskFilter.Blur.NORMAL));
-        c.drawPath(body, glow);
+        glow.setMaskFilter(new BlurMaskFilter(12, BlurMaskFilter.Blur.NORMAL));
+        c.drawRoundRect(body, 12, 12, glow);
 
+        Path clip = new Path();
+        clip.addRoundRect(body, 12, 12, Path.Direction.CW);
         c.save();
-        c.clipPath(body);
+        c.clipPath(clip);
 
         Paint glass = fill(Color.WHITE);
         glass.setAlpha(18);
-        c.drawPath(body, glass);
+        c.drawRect(body, glass);
 
-        Shader liquid = new LinearGradient(7, 0, 33, 0, top, bot, Shader.TileMode.CLAMP);
+        Shader liquid = new LinearGradient(0, 8, 0, 52, top, bot, Shader.TileMode.CLAMP);
         Paint back = fill(Color.WHITE);
         back.setShader(liquid);
         back.setAlpha(140);
-        c.drawPath(wave(y - 2.5f, -5, 10, 5, false, 7, 100), back);
+        c.save();
+        c.translate(0, -30 + 30 * phase);
+        c.drawPath(edgeWave(fx - 4, false), back);
+        c.restore();
 
         Paint front = fill(Color.WHITE);
         front.setShader(liquid);
-        c.drawPath(wave(y, -10, 10, 5, true, 7, 100), front);
-        Paint edge = stroke(Color.WHITE, 1f);
+        Paint edge = stroke(Color.WHITE, 1.2f);
         edge.setAlpha(128);
-        c.drawPath(wave(y, -10, 10, 5, true, 7, 100), edge);
+        c.save();
+        c.translate(0, -30 * phase);
+        c.drawPath(edgeWave(fx, true), front);
+        c.drawPath(edgeWave(fx, true), edge);
+        c.restore();
 
-        Paint bubble = fill(Color.WHITE);
-        bubble.setAlpha(128);
-        if (82 > y + 5) c.drawCircle(17, 82, 2.2f, bubble);
-        if (68 > y + 5) c.drawCircle(24, 68, 1.6f, bubble);
-        if (52 > y + 5) c.drawCircle(19, 52, 1.8f, bubble);
-
-        if (ticks) {
-            Paint tick = stroke(Color.WHITE, 1f);
-            tick.setAlpha(140);
-            for (float ty : new float[]{76, 59, 42, 25}) c.drawLine(7, ty, 15, ty, tick);
+        // пузырьки поднимаются вверх, пока под жидкостью
+        for (float[] b : new float[][]{{24, 0f, 2.4f}, {42, 0.5f, 1.8f}}) {
+            float t = (phase + b[1]) % 1f;
+            float cy = 50 + (14 - 50) * t;
+            if (b[0] < fx - 6) {
+                Paint p = fill(Color.WHITE);
+                p.setAlpha((int) (140 * Math.sin(Math.PI * t)));
+                c.drawCircle(b[0], cy, b[2], p);
+            }
         }
 
-        Paint hl = fill(Color.WHITE);
-        hl.setShader(new LinearGradient(10, 0, 17, 0, 0x99FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
-        c.drawRoundRect(new RectF(10, 12, 15, 74), 2.5f, 2.5f, hl);
+        if (ticks) {
+            Paint tick = stroke(Color.WHITE, 1.2f);
+            tick.setAlpha(115);
+            for (float tx : new float[]{22, 38, 54, 70}) c.drawLine(tx, 8, tx, 52, tick);
+        }
 
         Paint shade = fill(Color.BLACK);
-        shade.setShader(new LinearGradient(7, 0, 33, 0, new int[]{0x00000000, 0x00000000, 0x73000000},
-                new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
-        c.drawPath(body, shade);
+        shade.setShader(new LinearGradient(0, 8, 0, 52, new int[]{0x00000000, 0x00000000, 0x66000000},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(body, shade);
+
+        Paint hl = fill(Color.WHITE);
+        hl.setShader(new LinearGradient(0, 11, 0, 18, 0x8CFFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        c.drawRoundRect(new RectF(12, 11, 80, 18), 3.5f, 3.5f, hl);
 
         if (charging) {
             Paint b = fill(Color.WHITE);
             b.setAlpha(235);
-            c.drawPath(boltPath(new float[]{22, 30, 14, 52, 19, 52, 17, 70, 27, 46, 22, 46}), b);
+            c.drawPath(boltPath(new float[]{50, 14, 40, 32, 48, 32, 44, 48, 58, 27, 50, 27}), b);
         }
         c.restore();
 
-        Paint outline = stroke(Color.WHITE, 1.6f);
-        outline.setAlpha(140);
-        c.drawPath(body, outline);
-        c.drawRoundRect(new RectF(4, 3, 36, 10), 3.5f, 3.5f, fill(0xFFD8D8DE));
+        Paint outline = stroke(Color.WHITE, 2f);
+        outline.setAlpha(150);
+        c.drawRoundRect(body, 12, 12, outline);
+        c.drawRoundRect(new RectF(89, 22, 95, 38), 3, 3, fill(0xFFD8D8DE));
+    }
+
+    /** Кольцо из 5 сегментов в координатах 100x100; последний неполный сегмент мягко пульсирует. */
+    private static void drawRing(Canvas c, int level, boolean charging, float h, boolean showPct, float phase) {
+        RectF r = new RectF(12, 12, 88, 88);
+        int color = hsl(h, 0.85f, 0.55f);
+        Paint track = stroke(0xFF3A3A3C, 10);
+        for (int i = 0; i < 5; i++) c.drawArc(r, -86 + 72 * i, 64, false, track);
+
+        for (int i = 0; i < 5; i++) {
+            float frac = Math.max(0f, Math.min(1f, level / 20f - i));
+            if (frac <= 0f) continue;
+            float pulse = frac < 1f ? (float) (0.75 + 0.25 * Math.sin(2 * Math.PI * phase)) : 1f;
+            Paint glow = stroke(color, 10);
+            glow.setAlpha((int) (110 * pulse));
+            glow.setMaskFilter(new BlurMaskFilter(8, BlurMaskFilter.Blur.NORMAL));
+            c.drawArc(r, -86 + 72 * i, 64 * frac, false, glow);
+            Paint arc = stroke(color, 10);
+            arc.setAlpha((int) (255 * pulse));
+            c.drawArc(r, -86 + 72 * i, 64 * frac, false, arc);
+        }
+
+        if (charging) {
+            Paint b = fill(Color.WHITE);
+            b.setAlpha(235);
+            c.drawPath(boltPath(new float[]{54, 24, 45, 37, 51, 37, 47, 47, 57, 33, 51, 33}), b);
+        }
+        if (showPct) {
+            Paint t = fill(Color.WHITE);
+            t.setTextSize(22);
+            t.setTextAlign(Paint.Align.CENTER);
+            t.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+            c.drawText(level + "%", 50, charging ? 68 : 58, t);
+        }
     }
 }
