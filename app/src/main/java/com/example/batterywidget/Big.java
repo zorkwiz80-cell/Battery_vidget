@@ -96,12 +96,14 @@ final class Big {
         int transparency = st.getInt("transp2", 50);
         v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
         // нажатия: время и дата открывают будильник, батарейка открывает настройки батарейки,
-        // шестерёнка открывает настройки; на погоду и фон нажатие ничего не делает
+        // погода обновляется по нажатию, шестерёнка открывает настройки; на фон нажатие ничего не делает
         Intent alarm = Clock.alarmIntent(c);
         v.setOnClickPendingIntent(R.id.clock, PendingIntent.getActivity(c, 3, alarm,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         Intent battery = new Intent(c, SettingsActivity.class).putExtra("section", "battery");
         v.setOnClickPendingIntent(R.id.batt, PendingIntent.getActivity(c, 2, battery,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        v.setOnClickPendingIntent(R.id.weather, PendingIntent.getBroadcast(c, 4, new Intent(c, WeatherRefreshReceiver.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         v.setOnClickPendingIntent(R.id.gear, PendingIntent.getActivity(c, 1, new Intent(c, SettingsActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
