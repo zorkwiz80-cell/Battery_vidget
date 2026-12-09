@@ -18,7 +18,7 @@ import android.widget.RemoteViews;
 
 /** Чтение заряда и отрисовка обоих виджетов. */
 final class Widgets {
-    private static final int JOB_ID = 1;
+    private static final int JOB_ID = 5;
 
     static void updateAll(Context c) {
         Intent b = c.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -28,7 +28,12 @@ final class Widgets {
     static void updateAll(Context c, Intent b) {
         int raw = b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
         int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-        int level = scale > 0 ? raw * 100 / scale : 0;
+        int level = scale > 0 ? Math.round(raw * 100f / scale) : 0;
+        try {
+            BatteryManager bm = c.getSystemService(BatteryManager.class);
+            int cap = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            if (cap >= 1 && cap <= 100) level = cap;
+        } catch (Throwable ignored) { }
         int status = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
         boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING;
         String state = charging ? "Зарядка ⚡"
@@ -120,9 +125,10 @@ final class Widgets {
     /** Фоновое обновление примерно раз в 15 минут (минимум Android). */
     static void schedule(Context c) {
         JobScheduler s = c.getSystemService(JobScheduler.class);
+        s.cancel(1);
         if (s.getPendingJob(JOB_ID) != null) return;
         s.schedule(new JobInfo.Builder(JOB_ID, new ComponentName(c, UpdateJob.class))
-                .setPeriodic(15 * 60 * 1000L)
+                .setPeriodic(15 * 60 * 1000L, 5 * 60 * 1000L)
                 .setPersisted(true)
                 .build());
     }
