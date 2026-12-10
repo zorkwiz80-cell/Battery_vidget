@@ -15,6 +15,12 @@
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="18dp"
@@ -319,6 +325,37 @@
             android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>
+
+<LinearLayout
+    android:id="@+id/search"
+    android:layout_width="match_parent"
+    android:layout_height="36dp"
+    android:layout_marginStart="14dp"
+    android:layout_marginEnd="14dp"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/search_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_search" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:maxLines="1"
+        android:text="Найти приложение"
+        android:textColor="#C4C4CA"
+        android:textSize="14sp" />
+</LinearLayout>
+</LinearLayout>
+
 
 <ImageView
     android:id="@+id/gear"
