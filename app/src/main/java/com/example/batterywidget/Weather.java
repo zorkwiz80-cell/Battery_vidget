@@ -106,9 +106,21 @@ final class Weather {
         String lon = s.getString("lon", "50.15");
         try {
             String json = get("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
-                    + "&current=temperature_2m,weather_code,is_day&timezone=auto");
-            JSONObject cur = new JSONObject(json).getJSONObject("current");
-            d.edit().putInt("temp", (int) Math.round(cur.getDouble("temperature_2m")))
+                    + "&current=temperature_2m,apparent_temperature,weather_code,is_day"
+                    + "&daily=temperature_2m_max,temperature_2m_min,weather_code&forecast_days=2&timezone=auto");
+            JSONObject root = new JSONObject(json);
+            JSONObject cur = root.getJSONObject("current");
+            SharedPreferences.Editor e = d.edit();
+            JSONObject daily = root.optJSONObject("daily");
+            if (daily != null && daily.optJSONArray("temperature_2m_max") != null
+                    && daily.getJSONArray("temperature_2m_max").length() > 1) {
+                e.putInt("tmax", (int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(1)))
+                        .putInt("tmin", (int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(1)))
+                        .putInt("tcode", daily.getJSONArray("weather_code").getInt(1))
+                        .putBoolean("hastom", true);
+            }
+            e.putInt("feels", (int) Math.round(cur.optDouble("apparent_temperature", cur.getDouble("temperature_2m"))));
+            e.putInt("temp", (int) Math.round(cur.getDouble("temperature_2m")))
                     .putInt("code", cur.getInt("weather_code"))
                     .putBoolean("day", cur.optInt("is_day", 1) == 1)
                     .putLong("time", System.currentTimeMillis())

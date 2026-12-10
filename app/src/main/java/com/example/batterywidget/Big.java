@@ -48,11 +48,11 @@ final class Big {
         if (ids.length == 0) return;
 
         SharedPreferences st = Weather.settings(c);
-        boolean anim = st.getBoolean("anim", true);
+        // батарейка: 0 шар, 1 батарейка с жидкостью, 2 кольцо, 3 песочные часы, 4 стрелочные часы
+        int style = st.getInt("style", 0);
+        boolean anim = st.getBoolean("anim", true) && style != 4;
         RemoteViews v = new RemoteViews(c.getPackageName(), anim ? R.layout.widget_big : R.layout.widget_big_static);
 
-        // батарейка: 0 шар, 1 батарейка с жидкостью, 2 кольцо
-        int style = st.getInt("style", 0);
         boolean ticks = st.getBoolean("ticks", true);
         int colorMode = st.getInt("colormode", 0);
         boolean pct = st.getBoolean("pct", true);
@@ -66,6 +66,9 @@ final class Big {
         }
         v.setTextViewText(R.id.pct, level + "%" + (charging ? " ⚡" : ""));
         v.setViewVisibility(R.id.pct, pct && style != 2 ? View.VISIBLE : View.GONE);
+        boolean analog = style == 4;
+        v.setViewVisibility(R.id.aclock, analog ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.time, analog ? View.GONE : View.VISIBLE);
 
         // время и дата
         String timeFormat = st.getBoolean("h24", true) ? "HH:mm" : "h:mm a";
@@ -77,6 +80,7 @@ final class Big {
         v.setViewVisibility(R.id.date, st.getBoolean("showdate", true) ? View.VISIBLE : View.GONE);
 
         // погода
+        boolean details = st.getBoolean("details", true);
         SharedPreferences d = Weather.data(c);
         String city = Weather.city(c);
         if (d.getBoolean("has", false)) {
@@ -86,12 +90,22 @@ final class Big {
             v.setImageViewResource(R.id.wicon, Weather.icon(code, d.getBoolean("day", true)));
             v.setTextViewText(R.id.wdesc, Weather.describe(code));
             v.setTextViewText(R.id.wcity, city);
+            v.setTextViewText(R.id.wfeels, "Ощущается " + signed(d.getInt("feels", t)));
+            if (d.getBoolean("hastom", false)) {
+                v.setTextViewText(R.id.tomorrow, "Завтра " + signed(d.getInt("tmax", 0)) + " / " + signed(d.getInt("tmin", 0)));
+            } else {
+                v.setTextViewText(R.id.tomorrow, "");
+            }
         } else {
             v.setTextViewText(R.id.temp, "—");
             v.setImageViewResource(R.id.wicon, R.drawable.w_cloud);
             v.setTextViewText(R.id.wdesc, "Нет данных о погоде");
             v.setTextViewText(R.id.wcity, city);
+            v.setTextViewText(R.id.wfeels, "");
+            v.setTextViewText(R.id.tomorrow, "");
         }
+        v.setViewVisibility(R.id.wfeels, details ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.tomorrow, details ? View.VISIBLE : View.GONE);
 
         int transparency = st.getInt("transp2", 50);
         v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
@@ -108,6 +122,10 @@ final class Big {
         v.setOnClickPendingIntent(R.id.gear, PendingIntent.getActivity(c, 1, new Intent(c, SettingsActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         m.updateAppWidget(ids, v);
+    }
+
+    private static String signed(int t) {
+        return (t < 0 ? "−" : "") + Math.abs(t) + "°";
     }
 
     /** Оттенок: красный до ~20%, оранжевый около 50%, зелёный к 100%; либо один выбранный цвет. */
@@ -198,6 +216,8 @@ final class Big {
             c.translate((W - H) / 2f, 0);
             c.scale(H / 100f, H / 100f);
             if (style == 2) drawRing(c, level, charging, h, showPct, phase);
+            else if (style == 3) drawHourglass(c, level, charging, h, phase);
+            else if (style == 4) drawAnalog(c, level, h);
             else drawOrb(c, level, charging, h, ticks, phase);
         }
         return bm;
@@ -401,6 +421,88 @@ final class Big {
             t.setTextAlign(Paint.Align.CENTER);
             t.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
             c.drawText(level + "%", 50, charging ? 68 : 58, t);
+        }
+    }
+
+    /** Песочные часы в координатах 100x100: сверху остаток заряда, снизу уже потраченное. */
+    private static void drawHourglass(Canvas c, int level, boolean charging, float h, float phase) {
+        int sand = hsl(h, 0.85f, 0.55f);
+        Path glass = new Path();
+        glass.moveTo(24, 10);
+        glass.lineTo(76, 10);
+        glass.lineTo(54, 50);
+        glass.lineTo(76, 90);
+        glass.lineTo(24, 90);
+        glass.lineTo(46, 50);
+        glass.close();
+
+        Paint glow = fill(sand);
+        glow.setAlpha(90);
+        glow.setMaskFilter(new BlurMaskFilter(10 * K, BlurMaskFilter.Blur.NORMAL));
+        c.drawPath(glass, glow);
+
+        Paint body = fill(Color.WHITE);
+        body.setAlpha(20);
+        c.drawPath(glass, body);
+
+        c.save();
+        c.clipPath(glass);
+        float topH = 40f * level / 100f;
+        float botH = 40f * (100 - level) / 100f;
+        Paint sandPaint = fill(sand);
+        c.drawRect(0, 50 - topH, 100, 50, sandPaint);
+        if (botH > 0.5f) {
+            Path pile = new Path();
+            pile.moveTo(0, 90);
+            pile.lineTo(0, 90 - botH * 0.6f);
+            pile.quadTo(50, 90 - botH * 1.5f, 100, 90 - botH * 0.6f);
+            pile.lineTo(100, 90);
+            pile.close();
+            c.drawPath(pile, sandPaint);
+        }
+        if (level > 0 && level < 100) {
+            Paint stream = stroke(sand, 2f);
+            stream.setStrokeCap(Paint.Cap.ROUND);
+            stream.setPathEffect(new android.graphics.DashPathEffect(new float[]{3, 3}, phase * 6f));
+            c.drawLine(50, 48, 50, 90 - botH * 1.2f, stream);
+        }
+        c.restore();
+
+        Paint outline = stroke(Color.WHITE, 2f);
+        outline.setAlpha(150);
+        outline.setStrokeJoin(Paint.Join.ROUND);
+        c.drawPath(glass, outline);
+        Paint cap = fill(0xFFB88A4A);
+        c.drawRoundRect(new RectF(18, 5, 82, 11), 3, 3, cap);
+        c.drawRoundRect(new RectF(18, 89, 82, 95), 3, 3, cap);
+        if (charging) {
+            Paint b = fill(Color.WHITE);
+            b.setAlpha(235);
+            c.drawPath(boltPath(new float[]{53, 22, 45, 34, 50, 34, 47, 42, 56, 30, 51, 30}), b);
+        }
+    }
+
+    /** Циферблат с дугой заряда по краю; стрелки рисует сама система (AnalogClock). */
+    private static void drawAnalog(Canvas c, int level, float h) {
+        int color = hsl(h, 0.85f, 0.55f);
+        RectF r = new RectF(5, 5, 95, 95);
+        Paint glow = stroke(color, 6);
+        glow.setAlpha(110);
+        glow.setMaskFilter(new BlurMaskFilter(6 * K, BlurMaskFilter.Blur.NORMAL));
+        c.drawArc(r, -90, 360f * level / 100f, false, glow);
+        c.drawArc(r, 0, 360, false, stroke(0xFF2A2F36, 6));
+        Paint arc = stroke(color, 6);
+        arc.setStrokeCap(Paint.Cap.ROUND);
+        c.drawArc(r, -90, 360f * level / 100f, false, arc);
+        c.drawCircle(50, 50, 39, fill(0xFF161A20));
+        for (int i = 0; i < 12; i++) {
+            Paint t = stroke(Color.WHITE, i % 3 == 0 ? 2.4f : 1.4f);
+            t.setAlpha(i % 3 == 0 ? 230 : 120);
+            t.setStrokeCap(Paint.Cap.ROUND);
+            c.save();
+            c.rotate(i * 30f, 50, 50);
+            c.drawLine(50, 14.5f, 50, i % 3 == 0 ? 20 : 18, t);
+            c.restore();
         }
     }
 }

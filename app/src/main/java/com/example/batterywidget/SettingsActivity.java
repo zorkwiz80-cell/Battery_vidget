@@ -72,7 +72,7 @@ public class SettingsActivity extends Activity {
         final TextView batteryTitle = text("Батарейка", 19, true);
         root.addView(batteryTitle);
         root.addView(text("Вид", 15, false));
-        root.addView(spinner(new String[]{"Стеклянный шар", "Батарейка с жидкостью", "Кольцо из 5 сегментов"}, "style", 0));
+        root.addView(spinner(new String[]{"Стеклянный шар", "Батарейка с жидкостью", "Кольцо из 5 сегментов", "Песочные часы", "Стрелочные часы с дугой заряда"}, "style", 0));
         root.addView(text("Цвет жидкости", 15, false));
         root.addView(spinner(new String[]{"По заряду: красный, оранжевый, зелёный", "Зелёный", "Синий", "Фиолетовый"}, "colormode", 0));
         root.addView(toggle("Плавная анимация жидкости (больше расходует заряд)", "anim", true));
@@ -83,6 +83,7 @@ public class SettingsActivity extends Activity {
         root.addView(text("Время и дата", 19, true));
         root.addView(toggle("24-часовой формат", "h24", true));
         root.addView(toggle("Показывать дату", "showdate", true));
+        root.addView(toggle("Показывать «ощущается» и погоду на завтра", "details", true));
         root.addView(text("Формат даты", 15, false));
         root.addView(spinner(new String[]{"вс, 6 декабря", "6 декабря", "06.12.2026"}, "datefmt", 0));
 
