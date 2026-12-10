@@ -28,6 +28,10 @@
 
         <activity android:name=".SettingsActivity" android:label="Настройки погоды" android:exported="false" />
 
+        <activity android:name=".AppSearchActivity" android:label="Найти приложение" android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
         <receiver android:name=".WeatherRefreshReceiver" android:exported="false" />
 
         <receiver android:name=".BigWidget" android:label="@string/big" android:exported="false">
