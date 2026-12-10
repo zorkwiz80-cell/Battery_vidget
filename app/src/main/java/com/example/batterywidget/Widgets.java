@@ -123,7 +123,24 @@ final class Widgets {
     }
 
     /** Фоновое обновление примерно раз в 15 минут (минимум Android). */
+    static final String ACTION_TICK = "com.example.batterywidget.TICK";
+
+    private static PendingIntent tickIntent(Context c, int flags) {
+        return PendingIntent.getBroadcast(c, 9, new Intent(c, SystemReceiver.class).setAction(ACTION_TICK),
+                PendingIntent.FLAG_IMMUTABLE | flags);
+    }
+
+    /** Будильник раз в 15 минут (работает и в режиме сна): надёжнее, чем одно периодическое задание. */
+    static void scheduleAlarm(Context c, boolean replace) {
+        if (!replace && tickIntent(c, PendingIntent.FLAG_NO_CREATE) != null) return;
+        android.app.AlarmManager am = c.getSystemService(android.app.AlarmManager.class);
+        am.setAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                android.os.SystemClock.elapsedRealtime() + 15 * 60 * 1000L,
+                tickIntent(c, PendingIntent.FLAG_UPDATE_CURRENT));
+    }
+
     static void schedule(Context c) {
+        scheduleAlarm(c, false);
         JobScheduler s = c.getSystemService(JobScheduler.class);
         s.cancel(1);
         if (s.getPendingJob(JOB_ID) != null) return;
