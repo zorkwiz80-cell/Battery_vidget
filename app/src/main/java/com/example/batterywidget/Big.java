@@ -125,15 +125,15 @@ final class Big {
         m.updateAppWidget(ids, v);
     }
 
-    private static final int[] BTN = {R.id.b1, R.id.b2, R.id.b3};
-    private static final int[] BTN_ICON = {R.id.bi1, R.id.bi2, R.id.bi3};
-    private static final int[] BTN_TEXT = {R.id.bt1, R.id.bt2, R.id.bt3};
+    private static final int[] BTN = {R.id.b1, R.id.b2, R.id.b3, R.id.b4, R.id.b5};
+    private static final int[] BTN_ICON = {R.id.bi1, R.id.bi2, R.id.bi3, R.id.bi4, R.id.bi5};
+    private static final int[] BTN_TEXT = {R.id.bt1, R.id.bt2, R.id.bt3, R.id.bt4, R.id.bt5};
 
-    /** Три кнопки внизу: белая, синяя, красная; у каждой своё приложение. */
+    /** Пять стеклянных кнопок внизу; у каждой своё приложение. */
     private static void bindButtons(Context c, RemoteViews v, SharedPreferences st) {
         android.content.pm.PackageManager pm = c.getPackageManager();
         boolean names = st.getBoolean("btnnames", true);
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < BTN.length; i++) {
             String pkg = st.getString("btn" + (i + 1) + "pkg", "");
             Intent launch = pkg.isEmpty() ? null : pm.getLaunchIntentForPackage(pkg);
             if (launch != null) {

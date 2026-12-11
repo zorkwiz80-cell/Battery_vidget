@@ -98,8 +98,8 @@ public class SettingsActivity extends Activity {
         final TextView buttonsTitle = text("Кнопки внизу виджета", 19, true);
         root.addView(buttonsTitle);
         root.addView(text("Какое приложение открывает каждая кнопка", 15, false));
-        String[] colors = {"Белая кнопка", "Синяя кнопка", "Красная кнопка"};
-        for (int i = 0; i < 3; i++) {
+        String[] colors = {"Кнопка 1", "Кнопка 2", "Кнопка 3", "Кнопка 4", "Кнопка 5"};
+        for (int i = 0; i < colors.length; i++) {
             final int n = i + 1;
             final String title = colors[i];
             final Button b = button("", null);
