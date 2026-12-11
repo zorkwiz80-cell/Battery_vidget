@@ -94,6 +94,21 @@ public class SettingsActivity extends Activity {
         clockButton = button(clockLabel(), this::pickClock);
         root.addView(clockButton);
 
+        // ----- кнопки -----
+        final TextView buttonsTitle = text("Кнопки внизу виджета", 19, true);
+        root.addView(buttonsTitle);
+        root.addView(text("Какое приложение открывает каждая кнопка", 15, false));
+        String[] colors = {"Белая кнопка", "Синяя кнопка", "Красная кнопка"};
+        for (int i = 0; i < 3; i++) {
+            final int n = i + 1;
+            final String title = colors[i];
+            final Button b = button("", null);
+            b.setOnClickListener(x -> pickButton(n, title, b));
+            b.setText(buttonLabel(n, title));
+            root.addView(b);
+        }
+        root.addView(toggle("Показывать название приложения на кнопке", "btnnames", true));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         scroll.addView(root);
@@ -102,7 +117,41 @@ public class SettingsActivity extends Activity {
         final String section = getIntent().getStringExtra("section");
         final ScrollView sv = scroll;
         if ("battery".equals(section)) sv.post(() -> sv.scrollTo(0, batteryTitle.getTop()));
+        else if ("buttons".equals(section)) sv.post(() -> sv.scrollTo(0, buttonsTitle.getTop()));
         else if ("clock".equals(section)) sv.post(() -> sv.scrollTo(0, clockTitle.getTop()));
+    }
+
+    private String buttonApp(int n) {
+        String pkg = Weather.settings(this).getString("btn" + n + "pkg", "");
+        if (pkg.isEmpty()) return "не выбрано";
+        try {
+            return String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)));
+        } catch (Exception e) {
+            return pkg;
+        }
+    }
+
+    private String buttonLabel(int n, String title) {
+        return title + ": " + buttonApp(n);
+    }
+
+    private void pickButton(final int n, final String title, final Button b) {
+        final PackageManager pm = getPackageManager();
+        Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        final List<ResolveInfo> apps = new ArrayList<>(pm.queryIntentActivities(main, 0));
+        Collections.sort(apps, (a, c2) -> String.valueOf(a.loadLabel(pm)).compareToIgnoreCase(String.valueOf(c2.loadLabel(pm))));
+        String[] names = new String[apps.size() + 1];
+        names[0] = "Не выбрано";
+        for (int i = 0; i < apps.size(); i++) names[i + 1] = String.valueOf(apps.get(i).loadLabel(pm));
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setItems(names, (d, which) -> {
+                    String pkg = which == 0 ? "" : apps.get(which - 1).activityInfo.packageName;
+                    Weather.settings(this).edit().putString("btn" + n + "pkg", pkg).apply();
+                    b.setText(buttonLabel(n, title));
+                    Widgets.updateAll(this);
+                })
+                .show();
     }
 
     private String clockLabel() {

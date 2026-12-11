@@ -119,11 +119,53 @@ final class Big {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         v.setOnClickPendingIntent(R.id.weather, PendingIntent.getBroadcast(c, 4, new Intent(c, WeatherRefreshReceiver.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        v.setOnClickPendingIntent(R.id.search, PendingIntent.getActivity(c, 5, new Intent(c, AppSearchActivity.class),
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        bindButtons(c, v, st);
         v.setOnClickPendingIntent(R.id.gear, PendingIntent.getActivity(c, 1, new Intent(c, SettingsActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         m.updateAppWidget(ids, v);
+    }
+
+    private static final int[] BTN = {R.id.b1, R.id.b2, R.id.b3};
+    private static final int[] BTN_ICON = {R.id.bi1, R.id.bi2, R.id.bi3};
+    private static final int[] BTN_TEXT = {R.id.bt1, R.id.bt2, R.id.bt3};
+
+    /** Три кнопки внизу: белая, синяя, красная; у каждой своё приложение. */
+    private static void bindButtons(Context c, RemoteViews v, SharedPreferences st) {
+        android.content.pm.PackageManager pm = c.getPackageManager();
+        boolean names = st.getBoolean("btnnames", true);
+        for (int i = 0; i < 3; i++) {
+            String pkg = st.getString("btn" + (i + 1) + "pkg", "");
+            Intent launch = pkg.isEmpty() ? null : pm.getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                String label = pkg;
+                Bitmap icon = null;
+                try {
+                    label = String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+                    android.graphics.drawable.Drawable d = pm.getApplicationIcon(pkg);
+                    icon = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888);
+                    Canvas cv = new Canvas(icon);
+                    d.setBounds(0, 0, 64, 64);
+                    d.draw(cv);
+                } catch (Exception ignored) {
+                    // оставляем пакет вместо названия
+                }
+                if (icon != null) v.setImageViewBitmap(BTN_ICON[i], icon);
+                v.setViewVisibility(BTN_ICON[i], icon != null ? View.VISIBLE : View.GONE);
+                v.setTextViewText(BTN_TEXT[i], label);
+                v.setViewVisibility(BTN_TEXT[i], names ? View.VISIBLE : View.GONE);
+                v.setContentDescription(BTN[i], label);
+                v.setOnClickPendingIntent(BTN[i], PendingIntent.getActivity(c, 11 + i, launch,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            } else {
+                v.setViewVisibility(BTN_ICON[i], View.GONE);
+                v.setTextViewText(BTN_TEXT[i], "Выбрать");
+                v.setViewVisibility(BTN_TEXT[i], View.VISIBLE);
+                v.setContentDescription(BTN[i], "Выбрать приложение для кнопки");
+                v.setOnClickPendingIntent(BTN[i], PendingIntent.getActivity(c, 21 + i,
+                        new Intent(c, SettingsActivity.class).putExtra("section", "buttons"),
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            }
+        }
     }
 
     private static String signed(int t) {
