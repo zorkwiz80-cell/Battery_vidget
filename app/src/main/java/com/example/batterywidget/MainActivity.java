@@ -15,6 +15,10 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    private TextView updText;
+    private Button updButton;
+    private boolean checking;
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -82,6 +86,29 @@ public class MainActivity extends Activity {
         });
         root.addView(live);
 
+        // ----- обновление приложения -----
+        final TextView updTitle = new TextView(this);
+        updTitle.setTextSize(19);
+        updTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        updTitle.setPadding(0, pad, 0, 0);
+        updTitle.setText("Обновление приложения");
+        root.addView(updTitle);
+        updText = new TextView(this);
+        updText.setTextSize(16);
+        root.addView(updText);
+        updButton = new Button(this);
+        updButton.setAllCaps(false);
+        updButton.setOnClickListener(v -> onUpdateButton());
+        root.addView(updButton);
+        Switch auto = new Switch(this);
+        auto.setText("Обновлять автоматически, когда выйдет новая версия");
+        auto.setPadding(0, pad / 2, 0, 0);
+        auto.setChecked(Weather.settings(this).getBoolean("autoupdate", true));
+        auto.setOnCheckedChangeListener((v, on) ->
+                Weather.settings(this).edit().putBoolean("autoupdate", on).apply());
+        root.addView(auto);
+        showUpdate();
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         scroll.addView(root);
@@ -95,6 +122,57 @@ public class MainActivity extends Activity {
         Widgets.updateAll(this);
         Weather.request(this);
         if (Widgets.liveEnabled(this)) startForegroundService(new Intent(this, LiveService.class));
+        showUpdate();
+        // при открытии приложения сразу узнаём о новой версии
+        new Thread(() -> {
+            if (Updater.check(this)) runOnUiThread(this::showUpdate);
+        }).start();
+    }
+
+    private void showUpdate() {
+        String status = Updater.prefs(this).getString("upd_status", "");
+        String base = "Установлена версия " + Updater.currentName(this);
+        if (Updater.available(this)) {
+            updText.setText(base + ". Доступна новая: " + Updater.availableName(this)
+                    + (status.isEmpty() ? "" : "\n" + status));
+            updButton.setText("Скачать и установить " + Updater.availableName(this));
+        } else {
+            updText.setText(base + (checking ? ". Проверяю…" : ". Это последняя версия.")
+                    + (status.isEmpty() ? "" : "\n" + status));
+            updButton.setText("Проверить обновления");
+        }
+    }
+
+    private void onUpdateButton() {
+        if (checking) return;
+        if (Updater.available(this)) {
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                updText.setText("Разрешите установку из этого приложения, затем нажмите кнопку ещё раз.");
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        android.net.Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            checking = true;
+            updText.setText("Скачиваю обновление…");
+            new Thread(() -> {
+                Updater.install(this);
+                runOnUiThread(() -> {
+                    checking = false;
+                    showUpdate();
+                });
+            }).start();
+        } else {
+            checking = true;
+            showUpdate();
+            new Thread(() -> {
+                boolean ok = Updater.check(this);
+                runOnUiThread(() -> {
+                    checking = false;
+                    showUpdate();
+                    if (!ok) updText.setText("Не удалось проверить обновления: нет сети.");
+                });
+            }).start();
+        }
     }
 
     private Button pinButton(String title, Class<?> cls) {

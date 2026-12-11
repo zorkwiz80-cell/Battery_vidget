@@ -10,6 +10,7 @@ public class UpdateJob extends JobService {
         new Thread(() -> {
             Weather.refresh(this, force);
             Widgets.updateAll(this);
+            Updater.background(this);
             jobFinished(p, false);
         }).start();
         return true;
