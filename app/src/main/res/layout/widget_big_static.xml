@@ -15,12 +15,12 @@
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:gravity="center_vertical"
     android:orientation="vertical">
 
 <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1"
+    android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="18dp"
@@ -177,10 +177,11 @@
 <LinearLayout
     android:id="@+id/buttons"
     android:layout_width="match_parent"
-    android:layout_height="56dp"
+    android:layout_height="46dp"
     android:layout_marginStart="12dp"
+    android:layout_marginTop="6dp"
     android:layout_marginEnd="12dp"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="2dp"
     android:orientation="horizontal">
 
     <LinearLayout
@@ -188,7 +189,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="5dp"
         android:background="@drawable/btn_glass"
         android:gravity="center"
         android:orientation="vertical"
@@ -197,8 +198,8 @@
 
         <ImageView
             android:id="@+id/bi1"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
@@ -211,8 +212,8 @@
             android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
-            android:textColor="#E6E6EA"
-            android:textSize="11sp" />
+            android:textColor="#EDEDF0"
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -220,7 +221,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="5dp"
         android:background="@drawable/btn_glass"
         android:gravity="center"
         android:orientation="vertical"
@@ -229,8 +230,8 @@
 
         <ImageView
             android:id="@+id/bi2"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
@@ -243,8 +244,8 @@
             android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
-            android:textColor="#E6E6EA"
-            android:textSize="11sp" />
+            android:textColor="#EDEDF0"
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -252,7 +253,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="5dp"
         android:background="@drawable/btn_glass"
         android:gravity="center"
         android:orientation="vertical"
@@ -261,8 +262,8 @@
 
         <ImageView
             android:id="@+id/bi3"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
@@ -275,8 +276,8 @@
             android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
-            android:textColor="#E6E6EA"
-            android:textSize="11sp" />
+            android:textColor="#EDEDF0"
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -284,7 +285,7 @@
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:layout_marginEnd="6dp"
+        android:layout_marginEnd="5dp"
         android:background="@drawable/btn_glass"
         android:gravity="center"
         android:orientation="vertical"
@@ -293,8 +294,8 @@
 
         <ImageView
             android:id="@+id/bi4"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
@@ -307,8 +308,8 @@
             android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
-            android:textColor="#E6E6EA"
-            android:textSize="11sp" />
+            android:textColor="#EDEDF0"
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -325,8 +326,8 @@
 
         <ImageView
             android:id="@+id/bi5"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:importantForAccessibility="no"
             android:scaleType="fitCenter" />
 
@@ -339,8 +340,8 @@
             android:maxLines="1"
             android:paddingStart="2dp"
             android:paddingEnd="2dp"
-            android:textColor="#E6E6EA"
-            android:textSize="11sp" />
+            android:textColor="#EDEDF0"
+            android:textSize="10.5sp" />
     </LinearLayout>
 </LinearLayout>
 </LinearLayout>
