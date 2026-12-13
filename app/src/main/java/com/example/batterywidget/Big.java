@@ -49,9 +49,13 @@ final class Big {
 
         SharedPreferences st = Weather.settings(c);
         // батарейка: 0 шар, 1 батарейка с жидкостью, 2 кольцо, 3 песочные часы, 4 стрелочные часы
-        int style = st.getInt("style", 0);
+        // оформление: 0 мозаика из плиток, 1 классика (одна панель)
+        boolean mosaic = st.getInt("layout", 0) == 0;
+        int style = mosaic ? 1 : st.getInt("style", 0);
         boolean anim = st.getBoolean("anim", true) && style != 4;
-        RemoteViews v = new RemoteViews(c.getPackageName(), anim ? R.layout.widget_big : R.layout.widget_big_static);
+        int layoutRes = mosaic ? (anim ? R.layout.widget_mosaic : R.layout.widget_mosaic_static)
+                : (anim ? R.layout.widget_big : R.layout.widget_big_static);
+        RemoteViews v = new RemoteViews(c.getPackageName(), layoutRes);
 
         boolean ticks = st.getBoolean("ticks", true);
         int colorMode = st.getInt("colormode", 0);
@@ -108,7 +112,11 @@ final class Big {
         v.setViewVisibility(R.id.tomorrow, details ? View.VISIBLE : View.GONE);
 
         int transparency = st.getInt("transp2", 50);
-        v.setInt(R.id.bg, "setImageAlpha", (100 - transparency) * 255 / 100);
+        int alpha = (100 - transparency) * 255 / 100;
+        v.setInt(R.id.bg, "setImageAlpha", alpha);
+        v.setInt(R.id.tb1, "setImageAlpha", alpha);
+        v.setInt(R.id.tb2, "setImageAlpha", alpha);
+        v.setInt(R.id.tb3, "setImageAlpha", alpha);
         // нажатия: время и дата открывают будильник, батарейка открывает настройки батарейки,
         // погода обновляется по нажатию, шестерёнка открывает настройки; на фон нажатие ничего не делает
         Intent alarm = Clock.alarmIntent(c);
