@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
     private Button bgButton;
     private TextView updText;
     private Button updButton;
+    private Button checkButton;
     private boolean checking;
 
     @Override
@@ -42,6 +43,34 @@ public class MainActivity extends Activity {
         settings.setText("Настройки погоды и местоположения");
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         root.addView(settings);
+
+        // ----- обновление приложения -----
+        final TextView updTitle = new TextView(this);
+        updTitle.setTextSize(19);
+        updTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        updTitle.setPadding(0, pad, 0, 0);
+        updTitle.setText("Обновление приложения");
+        root.addView(updTitle);
+        updText = new TextView(this);
+        updText.setTextSize(16);
+        root.addView(updText);
+        checkButton = new Button(this);
+        checkButton.setAllCaps(false);
+        checkButton.setText("Проверить обновления");
+        checkButton.setOnClickListener(v -> onCheckButton());
+        root.addView(checkButton);
+        updButton = new Button(this);
+        updButton.setAllCaps(false);
+        updButton.setOnClickListener(v -> onUpdateButton());
+        root.addView(updButton);
+        Switch auto = new Switch(this);
+        auto.setText("Обновлять автоматически, когда выйдет новая версия");
+        auto.setPadding(0, pad / 2, 0, 0);
+        auto.setChecked(Weather.settings(this).getBoolean("autoupdate", true));
+        auto.setOnCheckedChangeListener((v, on) ->
+                Weather.settings(this).edit().putBoolean("autoupdate", on).apply());
+        root.addView(auto);
+        showUpdate();
 
         final TextView transpText = new TextView(this);
         transpText.setTextSize(17);
@@ -101,28 +130,6 @@ public class MainActivity extends Activity {
                 android.net.Uri.parse("package:" + getPackageName()))));
         root.addView(bgButton);
 
-        // ----- обновление приложения -----
-        final TextView updTitle = new TextView(this);
-        updTitle.setTextSize(19);
-        updTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-        updTitle.setPadding(0, pad, 0, 0);
-        updTitle.setText("Обновление приложения");
-        root.addView(updTitle);
-        updText = new TextView(this);
-        updText.setTextSize(16);
-        root.addView(updText);
-        updButton = new Button(this);
-        updButton.setAllCaps(false);
-        updButton.setOnClickListener(v -> onUpdateButton());
-        root.addView(updButton);
-        Switch auto = new Switch(this);
-        auto.setText("Обновлять автоматически, когда выйдет новая версия");
-        auto.setPadding(0, pad / 2, 0, 0);
-        auto.setChecked(Weather.settings(this).getBoolean("autoupdate", true));
-        auto.setOnCheckedChangeListener((v, on) ->
-                Weather.settings(this).edit().putBoolean("autoupdate", on).apply());
-        root.addView(auto);
-        showUpdate();
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -161,47 +168,49 @@ public class MainActivity extends Activity {
     private void showUpdate() {
         String status = Updater.prefs(this).getString("upd_status", "");
         String base = "Установлена версия " + Updater.currentName(this);
+        String tail = status.isEmpty() ? "" : "\n" + status;
         if (Updater.available(this)) {
-            updText.setText(base + ". Доступна новая: " + Updater.availableName(this)
-                    + (status.isEmpty() ? "" : "\n" + status));
+            updText.setText(base + ". Доступна новая: " + Updater.availableName(this) + tail);
             updButton.setText("Скачать и установить " + Updater.availableName(this));
+            updButton.setVisibility(android.view.View.VISIBLE);
         } else {
-            updText.setText(base + (checking ? ". Проверяю…" : ". Это последняя версия.")
-                    + (status.isEmpty() ? "" : "\n" + status));
-            updButton.setText("Проверить обновления");
+            updText.setText(base + (checking ? ". Проверяю…" : ". Это последняя версия.") + tail);
+            updButton.setVisibility(android.view.View.GONE);
         }
+        checkButton.setEnabled(!checking);
+    }
+
+    private void onCheckButton() {
+        if (checking) return;
+        checking = true;
+        showUpdate();
+        new Thread(() -> {
+            boolean ok = Updater.check(this);
+            runOnUiThread(() -> {
+                checking = false;
+                showUpdate();
+                if (!ok) updText.setText("Не удалось проверить обновления: нет сети.");
+            });
+        }).start();
     }
 
     private void onUpdateButton() {
-        if (checking) return;
-        if (Updater.available(this)) {
-            if (!getPackageManager().canRequestPackageInstalls()) {
-                updText.setText("Разрешите установку из этого приложения, затем нажмите кнопку ещё раз.");
-                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        android.net.Uri.parse("package:" + getPackageName())));
-                return;
-            }
-            checking = true;
-            updText.setText("Скачиваю обновление…");
-            new Thread(() -> {
-                Updater.install(this);
-                runOnUiThread(() -> {
-                    checking = false;
-                    showUpdate();
-                });
-            }).start();
-        } else {
-            checking = true;
-            showUpdate();
-            new Thread(() -> {
-                boolean ok = Updater.check(this);
-                runOnUiThread(() -> {
-                    checking = false;
-                    showUpdate();
-                    if (!ok) updText.setText("Не удалось проверить обновления: нет сети.");
-                });
-            }).start();
+        if (checking || !Updater.available(this)) return;
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            updText.setText("Разрешите установку из этого приложения, затем нажмите кнопку ещё раз.");
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    android.net.Uri.parse("package:" + getPackageName())));
+            return;
         }
+        checking = true;
+        updText.setText("Скачиваю обновление…");
+        new Thread(() -> {
+            Updater.install(this);
+            runOnUiThread(() -> {
+                checking = false;
+                showUpdate();
+            });
+        }).start();
     }
 
     private Button pinButton(String title, Class<?> cls) {
