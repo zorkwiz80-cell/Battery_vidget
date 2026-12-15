@@ -3,23 +3,46 @@ package com.example.batterywidget;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.IBinder;
 
-/** Мгновенное обновление: Android разрешает это только с постоянным уведомлением. */
+/** Служба точного обновления: слушает изменения заряда и включение экрана и сразу перерисовывает виджет. */
 public class LiveService extends Service {
+    private static int lastLevel = -1;
+    private static int lastStatus = -1;
+
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            Widgets.updateAll(c, i);
+            if (Intent.ACTION_BATTERY_CHANGED.equals(i.getAction())) {
+                // температура и напряжение меняются часто, а картинка зависит только от заряда и статуса
+                int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                int status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                if (level == lastLevel && status == lastStatus) return;
+                lastLevel = level;
+                lastStatus = status;
+                Widgets.updateAll(c, i);
+            } else {
+                Widgets.updateAll(c);
+            }
         }
     };
+
+    static void start(Context c) {
+        try {
+            c.startForegroundService(new Intent(c, LiveService.class));
+        } catch (Exception ignored) {
+            // из фона Android иногда не разрешает запуск; повторим при следующем событии
+        }
+    }
 
     @Override
     public void onCreate() {
@@ -30,13 +53,22 @@ public class LiveService extends Service {
         Notification n = new Notification.Builder(this, "live")
                 .setSmallIcon(R.drawable.ic_battery)
                 .setContentTitle("Виджет батареи обновляется")
+                .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .build();
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         } else {
             startForeground(1, n);
         }
-        registerReceiver(receiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        IntentFilter f = new IntentFilter();
+        f.addAction(Intent.ACTION_BATTERY_CHANGED);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        f.addAction(Intent.ACTION_USER_PRESENT);
+        f.addAction(Intent.ACTION_POWER_CONNECTED);
+        f.addAction(Intent.ACTION_POWER_DISCONNECTED);
+        registerReceiver(receiver, f);
+        Widgets.updateAll(this);
     }
 
     @Override

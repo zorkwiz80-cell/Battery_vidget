@@ -135,7 +135,7 @@ final class Widgets {
         if (!replace && tickIntent(c, PendingIntent.FLAG_NO_CREATE) != null) return;
         android.app.AlarmManager am = c.getSystemService(android.app.AlarmManager.class);
         am.setAndAllowWhileIdle(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                android.os.SystemClock.elapsedRealtime() + 15 * 60 * 1000L,
+                android.os.SystemClock.elapsedRealtime() + 5 * 60 * 1000L,
                 tickIntent(c, PendingIntent.FLAG_UPDATE_CURRENT));
     }
 
@@ -151,6 +151,6 @@ final class Widgets {
     }
 
     static boolean liveEnabled(Context c) {
-        return c.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("live", false);
+        return c.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("live", true);
     }
 }

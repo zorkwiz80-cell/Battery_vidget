@@ -10,5 +10,6 @@ public class BaseWidget extends AppWidgetProvider {
         Widgets.schedule(c);
         Widgets.updateAll(c);
         Weather.request(c);
+        if (Widgets.liveEnabled(c)) LiveService.start(c);
     }
 }

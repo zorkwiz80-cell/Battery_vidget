@@ -12,14 +12,6 @@ public class SystemReceiver extends BroadcastReceiver {
         Widgets.scheduleAlarm(c, true);
         Widgets.updateAll(c);
         Widgets.schedule(c);
-        if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) {
-            if (Widgets.liveEnabled(c)) {
-                try {
-                    c.startForegroundService(new Intent(c, LiveService.class));
-                } catch (Exception ignored) {
-                    // система не разрешила запуск службы из фона
-                }
-            }
-        }
+        if (Widgets.liveEnabled(c)) LiveService.start(c);
     }
 }

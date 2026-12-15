@@ -15,6 +15,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
+    private TextView bgText;
+    private Button bgButton;
     private TextView updText;
     private Button updButton;
     private boolean checking;
@@ -86,6 +88,19 @@ public class MainActivity extends Activity {
         });
         root.addView(live);
 
+        // ----- работа в фоне -----
+        bgText = new TextView(this);
+        bgText.setTextSize(15);
+        bgText.setPadding(0, pad, 0, 0);
+        root.addView(bgText);
+        bgButton = new Button(this);
+        bgButton.setAllCaps(false);
+        bgButton.setText("Разрешить работу в фоне (для точного обновления)");
+        bgButton.setOnClickListener(v -> startActivity(new Intent(
+                android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                android.net.Uri.parse("package:" + getPackageName()))));
+        root.addView(bgButton);
+
         // ----- обновление приложения -----
         final TextView updTitle = new TextView(this);
         updTitle.setTextSize(19);
@@ -109,6 +124,10 @@ public class MainActivity extends Activity {
         root.addView(auto);
         showUpdate();
 
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
         scroll.addView(root);
@@ -121,12 +140,22 @@ public class MainActivity extends Activity {
         Widgets.schedule(this);
         Widgets.updateAll(this);
         Weather.request(this);
-        if (Widgets.liveEnabled(this)) startForegroundService(new Intent(this, LiveService.class));
+        if (Widgets.liveEnabled(this)) LiveService.start(this);
+        showBackground();
         showUpdate();
         // при открытии приложения сразу узнаём о новой версии
         new Thread(() -> {
             if (Updater.check(this)) runOnUiThread(this::showUpdate);
         }).start();
+    }
+
+    private void showBackground() {
+        boolean ok = getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+        bgText.setText(ok ? "Работа в фоне разрешена: заряд на виджете обновляется сразу."
+                : "Чтобы заряд обновлялся сразу, разрешите приложению работать в фоне. "
+                + "На телефонах Oppo, Realme, Xiaomi, Huawei также включите автозапуск и снимите ограничение "
+                + "энергопотребления в настройках приложения.");
+        bgButton.setVisibility(ok ? android.view.View.GONE : android.view.View.VISIBLE);
     }
 
     private void showUpdate() {
