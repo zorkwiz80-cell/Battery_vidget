@@ -40,6 +40,10 @@ public class SettingsActivity extends Activity {
     private LinearLayout results;
     private int pad;
     private Button clockButton;
+    private TextView updInfo;
+    private Button updCheck;
+    private Button updInstall;
+    private boolean updBusy;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -50,6 +54,16 @@ public class SettingsActivity extends Activity {
         root.setPadding(pad, pad * 2, pad, pad);
 
         root.addView(text("Настройки", 24, true));
+
+        // ----- обновление приложения (сразу вверху) -----
+        updInfo = text("", 16, false);
+        root.addView(updInfo);
+        updCheck = button("Проверить обновления", this::checkUpdates);
+        root.addView(updCheck);
+        updInstall = button("", this::installUpdate);
+        root.addView(updInstall);
+        showUpdateInfo(false);
+
 
         // ----- погода -----
         root.addView(text("Место для погоды", 19, true));
@@ -123,6 +137,53 @@ public class SettingsActivity extends Activity {
         if ("battery".equals(section)) sv.post(() -> sv.scrollTo(0, batteryTitle.getTop()));
         else if ("buttons".equals(section)) sv.post(() -> sv.scrollTo(0, buttonsTitle.getTop()));
         else if ("clock".equals(section)) sv.post(() -> sv.scrollTo(0, clockTitle.getTop()));
+    }
+
+    private void showUpdateInfo(boolean checkedNow) {
+        String base = "Версия " + Updater.currentName(this);
+        if (Updater.available(this)) {
+            updInfo.setText(base + ". Доступна новая: " + Updater.availableName(this));
+            updInstall.setText("Скачать и установить " + Updater.availableName(this));
+            updInstall.setVisibility(View.VISIBLE);
+        } else {
+            updInfo.setText(base + (updBusy ? ". Проверяю…" : checkedNow ? ". Это последняя версия."
+                    : ". Нажмите, чтобы проверить новую версию."));
+            updInstall.setVisibility(View.GONE);
+        }
+        updCheck.setEnabled(!updBusy);
+    }
+
+    private void checkUpdates() {
+        if (updBusy) return;
+        updBusy = true;
+        showUpdateInfo(false);
+        new Thread(() -> {
+            final boolean ok = Updater.check(this);
+            runOnUiThread(() -> {
+                updBusy = false;
+                showUpdateInfo(true);
+                if (!ok) updInfo.setText("Не удалось проверить обновления: нет сети.");
+            });
+        }).start();
+    }
+
+    private void installUpdate() {
+        if (updBusy || !Updater.available(this)) return;
+        if (!getPackageManager().canRequestPackageInstalls()) {
+            updInfo.setText("Разрешите установку из этого приложения, затем нажмите кнопку ещё раз.");
+            startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    android.net.Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        updBusy = true;
+        updInfo.setText("Скачиваю обновление…");
+        new Thread(() -> {
+            Updater.install(this);
+            runOnUiThread(() -> {
+                updBusy = false;
+                showUpdateInfo(false);
+            });
+        }).start();
     }
 
     private String buttonApp(int n) {
