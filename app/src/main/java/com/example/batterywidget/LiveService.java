@@ -11,12 +11,33 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.os.BatteryManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Build;
 import android.os.IBinder;
 
 /** Служба точного обновления: слушает изменения заряда и включение экрана и сразу перерисовывает виджет. */
 public class LiveService extends Service {
     static volatile boolean running;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int polledLevel = -1;
+    /** Страховка: раз в минуту читаем заряд напрямую у системы, даже если широковещание не пришло. */
+    private final Runnable poll = new Runnable() {
+        @Override
+        public void run() {
+            try {
+                int cap = getSystemService(BatteryManager.class)
+                        .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                if (cap != polledLevel) {
+                    polledLevel = cap;
+                    Widgets.updateAll(LiveService.this);
+                }
+            } catch (Exception ignored) {
+                // повторим через минуту
+            }
+            handler.postDelayed(this, 60 * 1000L);
+        }
+    };
     private static int lastLevel = -1;
     private static int lastStatus = -1;
 
@@ -70,6 +91,7 @@ public class LiveService extends Service {
         f.addAction(Intent.ACTION_POWER_DISCONNECTED);
         registerReceiver(receiver, f);
         running = true;
+        handler.postDelayed(poll, 60 * 1000L);
         lastLevel = -1;
         Widgets.updateAll(this);
     }
@@ -82,8 +104,16 @@ public class LiveService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        handler.removeCallbacks(poll);
         unregisterReceiver(receiver);
         super.onDestroy();
+    }
+
+    /** Если приложение смахнули из списка недавних, а система остановила службу, просим перезапуск. */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        Widgets.scheduleAlarm(this, true);
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override
