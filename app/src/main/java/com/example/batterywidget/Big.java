@@ -94,7 +94,7 @@ final class Big {
             v.setImageViewResource(R.id.wicon, Weather.icon(code, d.getBoolean("day", true)));
             v.setTextViewText(R.id.wdesc, Weather.describe(code));
             v.setTextViewText(R.id.wcity, city);
-            v.setTextViewText(R.id.wfeels, "Ощущается " + signed(d.getInt("feels", t)));
+            v.setTextViewText(R.id.wfeels, (mosaic ? "Ощущ. " : "Ощущается ") + signed(d.getInt("feels", t)));
             if (d.getBoolean("hastom", false)) {
                 v.setTextViewText(R.id.tomorrow, "Завтра " + signed(d.getInt("tmax", 0)) + " / " + signed(d.getInt("tmin", 0)));
             } else {
