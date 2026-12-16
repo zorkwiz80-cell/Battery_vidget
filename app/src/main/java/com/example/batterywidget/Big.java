@@ -133,6 +133,8 @@ final class Big {
         m.updateAppWidget(ids, v);
     }
 
+    private static final int[] NEON = {R.drawable.btn_neon1, R.drawable.btn_neon2, R.drawable.btn_neon3,
+            R.drawable.btn_neon4, R.drawable.btn_neon5};
     private static final int[] BTN = {R.id.b1, R.id.b2, R.id.b3, R.id.b4, R.id.b5};
     private static final int[] BTN_ICON = {R.id.bi1, R.id.bi2, R.id.bi3, R.id.bi4, R.id.bi5};
     private static final int[] BTN_TEXT = {R.id.bt1, R.id.bt2, R.id.bt3, R.id.bt4, R.id.bt5};
@@ -141,7 +143,13 @@ final class Big {
     private static void bindButtons(Context c, RemoteViews v, SharedPreferences st) {
         android.content.pm.PackageManager pm = c.getPackageManager();
         boolean names = st.getBoolean("btnnames", true);
+        // стиль кнопок: 0 стекло с подписями, 1 круглые, 2 док, 3 неон, 4 минимализм
+        int bs = Math.max(0, Math.min(4, st.getInt("btnstyle", 0)));
+        v.setInt(R.id.buttons, "setBackgroundResource", bs == 2 ? R.drawable.dock_bg : 0);
         for (int i = 0; i < BTN.length; i++) {
+            int bg = bs == 0 ? R.drawable.btn_glass : bs == 1 ? R.drawable.btn_round
+                    : bs == 3 ? NEON[i] : R.drawable.btn_none;
+            v.setInt(BTN[i], "setBackgroundResource", bg);
             String pkg = st.getString("btn" + (i + 1) + "pkg", "");
             Intent launch = pkg.isEmpty() ? null : pm.getLaunchIntentForPackage(pkg);
             if (launch != null) {
@@ -159,14 +167,23 @@ final class Big {
                 }
                 if (icon != null) v.setImageViewBitmap(BTN_ICON[i], icon);
                 v.setViewVisibility(BTN_ICON[i], icon != null ? View.VISIBLE : View.GONE);
-                v.setTextViewText(BTN_TEXT[i], label);
-                v.setViewVisibility(BTN_TEXT[i], names ? View.VISIBLE : View.GONE);
+                if (bs == 4) {
+                    // минимализм: под иконкой тонкий маркер вместо подписи
+                    v.setTextViewText(BTN_TEXT[i], "▬");
+                    v.setTextViewTextSize(BTN_TEXT[i], android.util.TypedValue.COMPLEX_UNIT_SP, 8);
+                    v.setViewVisibility(BTN_TEXT[i], View.VISIBLE);
+                } else {
+                    v.setTextViewText(BTN_TEXT[i], label);
+                    v.setTextViewTextSize(BTN_TEXT[i], android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                    v.setViewVisibility(BTN_TEXT[i], bs == 0 && names ? View.VISIBLE : View.GONE);
+                }
                 v.setContentDescription(BTN[i], label);
                 v.setOnClickPendingIntent(BTN[i], PendingIntent.getActivity(c, 11 + i, launch,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
             } else {
                 v.setViewVisibility(BTN_ICON[i], View.GONE);
-                v.setTextViewText(BTN_TEXT[i], "Выбрать");
+                v.setTextViewText(BTN_TEXT[i], bs == 0 ? "Выбрать" : "+");
+                v.setTextViewTextSize(BTN_TEXT[i], android.util.TypedValue.COMPLEX_UNIT_SP, bs == 0 ? 10.5f : 20);
                 v.setViewVisibility(BTN_TEXT[i], View.VISIBLE);
                 v.setContentDescription(BTN[i], "Выбрать приложение для кнопки");
                 v.setOnClickPendingIntent(BTN[i], PendingIntent.getActivity(c, 21 + i,

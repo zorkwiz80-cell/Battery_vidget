@@ -109,7 +109,9 @@ public class SettingsActivity extends Activity {
             b.setText(buttonLabel(n, title));
             root.addView(b);
         }
-        root.addView(toggle("Показывать название приложения на кнопке", "btnnames", true));
+        root.addView(text("Вид кнопок", 15, false));
+        root.addView(spinner(new String[]{"Стекло с подписями", "Круглые стеклянные", "Док (общая капсула)", "Неон", "Минимализм"}, "btnstyle", 0));
+        root.addView(toggle("Показывать название приложения (стиль «Стекло»)", "btnnames", true));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
