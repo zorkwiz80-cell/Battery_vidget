@@ -26,6 +26,8 @@ final class Widgets {
     }
 
     static void updateAll(Context c, Intent b) {
+        c.getSharedPreferences("settings", Context.MODE_PRIVATE).edit()
+                .putLong("lastupd", System.currentTimeMillis()).apply();
         int raw = b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
         int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
         int level = scale > 0 ? Math.round(raw * 100f / scale) : 0;

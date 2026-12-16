@@ -163,9 +163,15 @@ public class MainActivity extends Activity {
                 + "На телефонах Oppo, Realme, Xiaomi, Huawei также включите автозапуск и снимите ограничение "
                 + "энергопотребления в настройках приложения.");
         bgButton.setVisibility(ok ? android.view.View.GONE : android.view.View.VISIBLE);
+        long last = Weather.settings(this).getLong("lastupd", 0);
+        String when = last == 0 ? "ещё не обновлялся" : new java.text.SimpleDateFormat("HH:mm:ss",
+                java.util.Locale.getDefault()).format(new java.util.Date(last));
+        bgText.append("\nСлужба мгновенного обновления: " + (LiveService.running ? "работает" : "не запущена")
+                + ".\nВиджет последний раз обновлён: " + when + ".");
     }
 
     private void showUpdate() {
+        if (!Updater.available(this)) Updater.prefs(this).edit().putString("upd_status", "").apply();
         String status = Updater.prefs(this).getString("upd_status", "");
         String base = "Установлена версия " + Updater.currentName(this);
         String tail = status.isEmpty() ? "" : "\n" + status;

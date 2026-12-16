@@ -16,6 +16,7 @@ import android.os.IBinder;
 
 /** Служба точного обновления: слушает изменения заряда и включение экрана и сразу перерисовывает виджет. */
 public class LiveService extends Service {
+    static volatile boolean running;
     private static int lastLevel = -1;
     private static int lastStatus = -1;
 
@@ -68,6 +69,8 @@ public class LiveService extends Service {
         f.addAction(Intent.ACTION_POWER_CONNECTED);
         f.addAction(Intent.ACTION_POWER_DISCONNECTED);
         registerReceiver(receiver, f);
+        running = true;
+        lastLevel = -1;
         Widgets.updateAll(this);
     }
 
@@ -78,6 +81,7 @@ public class LiveService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         unregisterReceiver(receiver);
         super.onDestroy();
     }
