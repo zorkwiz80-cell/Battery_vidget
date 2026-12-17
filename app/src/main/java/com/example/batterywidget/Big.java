@@ -50,7 +50,9 @@ final class Big {
         SharedPreferences st = Weather.settings(c);
         // батарейка: 0 шар, 1 батарейка с жидкостью, 2 кольцо, 3 песочные часы, 4 стрелочные часы
         // оформление: 0 мозаика из плиток, 1 классика (одна панель)
-        boolean mosaic = st.getInt("layout", 0) == 0;
+        // 0 мозаика, 1 классика, 2 графит и лайм, 3 стеклянные плитки (2 и 3 строятся на мозаике)
+        int look = st.getInt("layout", 0);
+        boolean mosaic = look != 1;
         int style = mosaic ? 1 : st.getInt("style", 0);
         boolean anim = st.getBoolean("anim", true) && style != 4;
         int layoutRes = mosaic ? (anim ? R.layout.widget_mosaic : R.layout.widget_mosaic_static)
@@ -58,7 +60,7 @@ final class Big {
         RemoteViews v = new RemoteViews(c.getPackageName(), layoutRes);
 
         boolean ticks = st.getBoolean("ticks", true);
-        int colorMode = st.getInt("colormode", 0);
+        int colorMode = look == 2 ? 9 : st.getInt("colormode", 0);
         boolean pct = st.getBoolean("pct", true);
         if (anim) {
             int[] ids2 = frameIds(c);
@@ -117,6 +119,10 @@ final class Big {
         v.setInt(R.id.tb1, "setImageAlpha", alpha);
         v.setInt(R.id.tb2, "setImageAlpha", alpha);
         v.setInt(R.id.tb3, "setImageAlpha", alpha);
+        if (look == 2) applyTheme(v, R.drawable.tile_graphite_big, R.drawable.tile_graphite_small,
+                0xFFB3B6BD, 0xFFC8E04A, 0xFFC8E04A, 0xFFB3B6BD);
+        else if (look == 3) applyTheme(v, R.drawable.tile_glass_big, R.drawable.tile_glass_small,
+                0xFFE6E3F5, 0xFFE6E3F5, 0xFFFFFFFF, 0xFFE6E3F5);
         // нажатия: время и дата открывают будильник, батарейка открывает настройки батарейки,
         // погода обновляется по нажатию, шестерёнка открывает настройки; на фон нажатие ничего не делает
         Intent alarm = Clock.alarmIntent(c);
@@ -193,12 +199,25 @@ final class Big {
         }
     }
 
+    /** Цвета плиток и текста для оформлений на основе мозаики. */
+    private static void applyTheme(RemoteViews v, int big, int small, int soft, int tomorrow, int pct, int weatherSoft) {
+        v.setImageViewResource(R.id.tb1, big);
+        v.setImageViewResource(R.id.tb2, small);
+        v.setImageViewResource(R.id.tb3, small);
+        v.setTextColor(R.id.date, soft);
+        v.setTextColor(R.id.tomorrow, tomorrow);
+        v.setTextColor(R.id.pct, pct);
+        v.setTextColor(R.id.wcity, weatherSoft);
+        v.setTextColor(R.id.wfeels, weatherSoft);
+    }
+
     private static String signed(int t) {
         return (t < 0 ? "−" : "") + Math.abs(t) + "°";
     }
 
     /** Оттенок: красный до ~20%, оранжевый около 50%, зелёный к 100%; либо один выбранный цвет. */
     static float hue(int level, int colorMode) {
+        if (colorMode == 9) return 70;
         if (colorMode == 1) return 135;
         if (colorMode == 2) return 210;
         if (colorMode == 3) return 280;
