@@ -23,7 +23,7 @@
     <FrameLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1.15"
+        android:layout_weight="1"
         android:layout_marginEnd="8dp">
 
         <ImageView
@@ -107,7 +107,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="1"
+        android:layout_weight="1.25"
         android:orientation="vertical">
 
         <FrameLayout
@@ -324,8 +324,8 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="12dp">
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp">
 
                 <ImageView
                     android:id="@+id/wicon"
@@ -340,13 +340,13 @@
                     android:layout_marginStart="3dp"
                     android:maxLines="1"
                     android:textColor="#FFFFFF"
-                    android:textSize="22sp"
+                    android:textSize="21sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:gravity="center_horizontal"
                     android:orientation="vertical">
 
@@ -354,21 +354,23 @@
                         android:id="@+id/wcity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxWidth="96dp"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:maxLines="1"
                         android:textColor="#E1EDFB"
-                        android:textSize="11sp" />
+                        android:textSize="12.5sp" />
 
                     <TextView
                         android:id="@+id/wfeels"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:maxWidth="96dp"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:maxLines="1"
                         android:textColor="#E1EDFB"
-                        android:textSize="11sp" />
+                        android:textSize="12.5sp" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
