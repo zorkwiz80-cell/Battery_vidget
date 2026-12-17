@@ -53,8 +53,8 @@ final class Big {
         // 0 мозаика, 1 классика, 2 графит и лайм, 3 стеклянные плитки (2 и 3 строятся на мозаике)
         int look = st.getInt("layout", 0);
         boolean mosaic = look != 1;
-        int style = mosaic ? 1 : st.getInt("style", 0);
-        boolean anim = st.getBoolean("anim", true) && style != 4;
+        int style = 5; // единственный вид: 10 цветных делений
+        boolean anim = st.getBoolean("anim", true) && charging;
         int layoutRes = mosaic ? (anim ? R.layout.widget_mosaic : R.layout.widget_mosaic_static)
                 : (anim ? R.layout.widget_big : R.layout.widget_big_static);
         RemoteViews v = new RemoteViews(c.getPackageName(), layoutRes);
@@ -290,8 +290,64 @@ final class Big {
         return bolt;
     }
 
+
+    /** Цвет деления i (0..9): плавно от тёмно-красного к ярко-зелёному. */
+    static int segColor(int i) {
+        float t = i / 9f;
+        return Color.HSVToColor(new float[]{125f * t, 0.9f - 0.05f * t, 0.55f + 0.4f * t});
+    }
+
+    /** Батарейка из 10 цветных делений без контура. */
+    static Bitmap segments(int level, boolean charging, float phase) {
+        final int w = 400, hh = 120;
+        Bitmap bm = Bitmap.createBitmap(w, hh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        int n = Math.min(10, (int) Math.ceil(Math.max(0, level) / 10.0));
+        if (level > 0 && n == 0) n = 1;
+        float pitch = 38f, sw = 32f, top = 22f, bot = 98f, r = 10f;
+        float x0 = (w - (pitch * 9 + sw)) / 2f;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glow.setMaskFilter(new BlurMaskFilter(9f, BlurMaskFilter.Blur.NORMAL));
+        for (int i = 0; i < 10; i++) {
+            float x = x0 + i * pitch;
+            RectF rf = new RectF(x, top, x + sw, bot);
+            if (i < n) {
+                int col = segColor(i);
+                int alpha = 255;
+                if (charging && i == n - 1) alpha = (int) (150 + 105 * Math.sin(2 * Math.PI * phase));
+                glow.setColor(col);
+                glow.setAlpha(alpha * 3 / 4);
+                c.drawRoundRect(new RectF(x - 2, top - 2, x + sw + 2, bot + 2), r, r, glow);
+                p.setColor(col);
+                p.setAlpha(alpha);
+                c.drawRoundRect(rf, r, r, p);
+                p.setColor(Color.WHITE);
+                p.setAlpha(alpha * 70 / 255);
+                c.drawRoundRect(new RectF(x + 3, top + 3, x + sw - 3, top + (bot - top) * 0.42f), r - 3, r - 3, p);
+            } else {
+                p.setColor(Color.WHITE);
+                p.setAlpha(36);
+                c.drawRoundRect(rf, r, r, p);
+            }
+        }
+        if (charging) {
+            Path b = new Path();
+            float cx = w / 2f, cy = hh / 2f;
+            b.moveTo(cx + 6, cy - 34); b.lineTo(cx - 20, cy + 6); b.lineTo(cx - 3, cy + 6);
+            b.lineTo(cx - 8, cy + 34); b.lineTo(cx + 20, cy - 8); b.lineTo(cx + 3, cy - 8); b.close();
+            p.setColor(Color.WHITE); p.setAlpha(255);
+            c.drawPath(b, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2f); p.setColor(0x99000000);
+            c.drawPath(b, p);
+            p.setStyle(Paint.Style.FILL);
+        }
+        return bm;
+    }
+
     /** phase 0..1: положение волн в цикле анимации. style: 0 шар, 1 батарейка, 2 кольцо. */
     static Bitmap graphic(int level, boolean charging, int style, boolean ticks, int colorMode, boolean showPct, float phase) {
+        if (style == 5) return segments(level, charging, phase);
         Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
         float h = hue(level, colorMode);

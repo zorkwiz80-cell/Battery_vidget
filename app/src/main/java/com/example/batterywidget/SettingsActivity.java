@@ -87,13 +87,8 @@ public class SettingsActivity extends Activity {
         root.addView(batteryTitle);
         root.addView(text("Оформление виджета", 15, false));
         root.addView(spinner(new String[]{"Мозаика из плиток", "Классика: одна панель", "Графит и лайм", "Стеклянные плитки"}, "layout", 0));
-        root.addView(text("Вид батарейки (в классическом оформлении; в мозаике всегда батарейка с жидкостью)", 15, false));
-        root.addView(spinner(new String[]{"Стеклянный шар", "Батарейка с жидкостью", "Кольцо из 5 сегментов", "Песочные часы", "Стрелочные часы с дугой заряда"}, "style", 0));
-        root.addView(text("Цвет жидкости", 15, false));
-        root.addView(spinner(new String[]{"По заряду: красный, оранжевый, зелёный", "Зелёный", "Синий", "Фиолетовый"}, "colormode", 0));
-        root.addView(toggle("Плавная анимация жидкости (больше расходует заряд)", "anim", true));
+        root.addView(toggle("Пульсация последнего деления при зарядке", "anim", true));
         root.addView(toggle("Показывать проценты", "pct", true));
-        root.addView(toggle("Показывать деления (шар и батарейка)", "ticks", true));
 
         // ----- время -----
         root.addView(text("Время и дата", 19, true));
