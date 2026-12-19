@@ -77,20 +77,87 @@
                     android:src="@drawable/ic_gear" />
             </LinearLayout>
 
-            <TextClock
-                android:id="@+id/time"
+            <LinearLayout
+                android:id="@+id/flip"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="54sp"
-                android:autoSizeMinTextSize="24sp"
-                android:autoSizeTextType="uniform"
-                android:format12Hour="HH:mm"
-                android:format24Hour="HH:mm"
+                android:layout_marginTop="3dp"
+                android:layout_marginBottom="3dp"
                 android:gravity="center"
-                android:maxLines="1"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold" />
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/flip_card">
+
+                    <TextClock
+                        android:id="@+id/time"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:autoSizeMaxTextSize="50sp"
+                        android:autoSizeMinTextSize="20sp"
+                        android:autoSizeTextType="uniform"
+                        android:fontFamily="sans-serif-light"
+                        android:format12Hour="HH"
+                        android:format24Hour="HH"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:textColor="#FFFFFF" />
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="1.5dp"
+                        android:layout_gravity="center_vertical"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/flip_line" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="3dp"
+                    android:paddingEnd="3dp"
+                    android:text=":"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/flip_card">
+
+                    <TextClock
+                        android:id="@+id/tmin"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:autoSizeMaxTextSize="50sp"
+                        android:autoSizeMinTextSize="20sp"
+                        android:autoSizeTextType="uniform"
+                        android:fontFamily="sans-serif-light"
+                        android:format12Hour="mm"
+                        android:format24Hour="mm"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingStart="2dp"
+                        android:paddingEnd="2dp"
+                        android:textColor="#FFFFFF" />
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="1.5dp"
+                        android:layout_gravity="center_vertical"
+                        android:importantForAccessibility="no"
+                        android:scaleType="fitXY"
+                        android:src="@drawable/flip_line" />
+                </FrameLayout>
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/tomorrow"

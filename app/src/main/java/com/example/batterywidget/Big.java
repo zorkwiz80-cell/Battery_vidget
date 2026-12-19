@@ -78,8 +78,16 @@ final class Big {
 
         // время и дата
         String timeFormat = st.getBoolean("h24", true) ? "HH:mm" : "h:mm a";
-        v.setCharSequence(R.id.time, "setFormat24Hour", timeFormat);
-        v.setCharSequence(R.id.time, "setFormat12Hour", timeFormat);
+        if (mosaic) {
+            String hf = st.getBoolean("h24", true) ? "HH" : "h";
+            v.setCharSequence(R.id.time, "setFormat24Hour", hf);
+            v.setCharSequence(R.id.time, "setFormat12Hour", hf);
+            v.setCharSequence(R.id.tmin, "setFormat24Hour", "mm");
+            v.setCharSequence(R.id.tmin, "setFormat12Hour", "mm");
+        } else {
+            v.setCharSequence(R.id.time, "setFormat24Hour", timeFormat);
+            v.setCharSequence(R.id.time, "setFormat12Hour", timeFormat);
+        }
         int df = Math.max(0, Math.min(DATE_FORMATS.length - 1, st.getInt("datefmt", 0)));
         v.setCharSequence(R.id.date, "setFormat24Hour", DATE_FORMATS[df]);
         v.setCharSequence(R.id.date, "setFormat12Hour", DATE_FORMATS[df]);
