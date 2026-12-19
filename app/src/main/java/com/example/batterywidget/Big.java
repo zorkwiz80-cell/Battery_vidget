@@ -42,6 +42,28 @@ final class Big {
         return frameIds;
     }
 
+    /** Раз в минуту: переворачиваем карточку минут (обе карточки показывают живое время). */
+    static void tick(Context c) {
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            int[] ids = m.getAppWidgetIds(new ComponentName(c, BigWidget.class));
+            if (ids.length == 0) return;
+            SharedPreferences st = Weather.settings(c);
+            if (st.getInt("layout", 0) == 1) return;
+            android.content.Intent b = c.registerReceiver(null,
+                    new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            int status = b == null ? -1 : b.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+            boolean charging = status == android.os.BatteryManager.BATTERY_STATUS_CHARGING;
+            boolean anim = st.getBoolean("anim", true) && charging;
+            RemoteViews v = new RemoteViews(c.getPackageName(),
+                    anim ? R.layout.widget_mosaic : R.layout.widget_mosaic_static);
+            v.showNext(R.id.mflip);
+            m.partiallyUpdateAppWidget(ids, v);
+        } catch (Exception ignored) {
+            // анимация необязательна
+        }
+    }
+
     static void update(Context c, int level, boolean charging) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, BigWidget.class));
@@ -84,6 +106,8 @@ final class Big {
             v.setCharSequence(R.id.time, "setFormat12Hour", hf);
             v.setCharSequence(R.id.tmin, "setFormat24Hour", "mm");
             v.setCharSequence(R.id.tmin, "setFormat12Hour", "mm");
+            v.setCharSequence(R.id.tmin2, "setFormat24Hour", "mm");
+            v.setCharSequence(R.id.tmin2, "setFormat12Hour", "mm");
         } else {
             v.setCharSequence(R.id.time, "setFormat24Hour", timeFormat);
             v.setCharSequence(R.id.time, "setFormat12Hour", timeFormat);
