@@ -52,8 +52,6 @@ public class LiveService extends Service {
                 lastLevel = level;
                 lastStatus = status;
                 Widgets.updateAll(c, i);
-            } else if (Intent.ACTION_TIME_TICK.equals(i.getAction())) {
-                Big.tick(c);
             } else {
                 Widgets.updateAll(c);
             }
@@ -88,7 +86,6 @@ public class LiveService extends Service {
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_BATTERY_CHANGED);
         f.addAction(Intent.ACTION_SCREEN_ON);
-        f.addAction(Intent.ACTION_TIME_TICK);
         f.addAction(Intent.ACTION_USER_PRESENT);
         f.addAction(Intent.ACTION_POWER_CONNECTED);
         f.addAction(Intent.ACTION_POWER_DISCONNECTED);

@@ -111,7 +111,7 @@
 
                     <ImageView
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
+                        android:layout_height="1.5dp"
                         android:layout_gravity="center_vertical"
                         android:importantForAccessibility="no"
                         android:scaleType="fitXY"
@@ -133,13 +133,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/flip_card">
 
-                    <ViewFlipper
-                        android:id="@+id/mflip"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:inAnimation="@anim/flip_in"
-                        android:outAnimation="@anim/flip_out">
-                        <TextClock
+                    <TextClock
                         android:id="@+id/tmin"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -154,26 +148,10 @@
                         android:paddingStart="2dp"
                         android:paddingEnd="2dp"
                         android:textColor="#FFFFFF" />
-                        <TextClock
-                        android:id="@+id/tmin2"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="50sp"
-                        android:autoSizeMinTextSize="20sp"
-                        android:autoSizeTextType="uniform"
-                        android:fontFamily="sans-serif-light"
-                        android:format12Hour="mm"
-                        android:format24Hour="mm"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:paddingStart="2dp"
-                        android:paddingEnd="2dp"
-                        android:textColor="#FFFFFF" />
-                    </ViewFlipper>
 
                     <ImageView
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
+                        android:layout_height="1.5dp"
                         android:layout_gravity="center_vertical"
                         android:importantForAccessibility="no"
                         android:scaleType="fitXY"
