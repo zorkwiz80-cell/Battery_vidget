@@ -85,9 +85,8 @@ public class SettingsActivity extends Activity {
         // ----- батарейка -----
         final TextView batteryTitle = text("Батарейка", 19, true);
         root.addView(batteryTitle);
-        root.addView(text("Оформление виджета", 15, false));
-        root.addView(spinner(new String[]{"Мозаика из плиток", "Классика: одна панель", "Графит и лайм", "Стеклянные плитки"}, "layout", 0));
-        root.addView(toggle("Пульсация последнего деления при зарядке", "anim", true));
+        root.addView(text("Вид батареи в круглом циферблате", 15, false));
+        root.addView(spinner(Big.DIALS, "dial", 0));
         root.addView(toggle("Показывать проценты", "pct", true));
 
         // ----- время -----
@@ -95,8 +94,6 @@ public class SettingsActivity extends Activity {
         root.addView(toggle("24-часовой формат", "h24", true));
         root.addView(toggle("Показывать дату", "showdate", true));
         root.addView(toggle("Показывать «ощущается» и погоду на завтра", "details", true));
-        root.addView(text("Формат даты", 15, false));
-        root.addView(spinner(new String[]{"вс, 6 декабря", "6 декабря", "06.12.2026"}, "datefmt", 0));
 
         // ----- часы -----
         final TextView clockTitle = text("Часы", 19, true);
@@ -109,7 +106,7 @@ public class SettingsActivity extends Activity {
         final TextView buttonsTitle = text("Кнопки внизу виджета", 19, true);
         root.addView(buttonsTitle);
         root.addView(text("Какое приложение открывает каждая кнопка", 15, false));
-        String[] colors = {"Кнопка 1", "Кнопка 2", "Кнопка 3", "Кнопка 4", "Кнопка 5"};
+        String[] colors = {"Кнопка 1", "Кнопка 2", "Кнопка 3", "Кнопка 4"};
         for (int i = 0; i < colors.length; i++) {
             final int n = i + 1;
             final String title = colors[i];
@@ -119,8 +116,8 @@ public class SettingsActivity extends Activity {
             root.addView(b);
         }
         root.addView(text("Вид кнопок", 15, false));
-        root.addView(spinner(new String[]{"Стекло с подписями", "Круглые стеклянные", "Док (общая капсула)", "Неон", "Минимализм"}, "btnstyle", 0));
-        root.addView(toggle("Показывать название приложения (стиль «Стекло»)", "btnnames", true));
+        root.addView(spinner(new String[]{"Значок с подписью", "Стекло с подписями", "Круглые стеклянные", "Неон", "Минимализм"}, "btnstyle5", 0));
+        root.addView(toggle("Показывать название приложения (стили «Значок» и «Стекло»)", "btnnames", true));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFitsSystemWindows(true);
