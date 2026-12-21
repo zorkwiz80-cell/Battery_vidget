@@ -85,7 +85,7 @@ public class SettingsActivity extends Activity {
         // ----- батарейка -----
         final TextView batteryTitle = text("Батарейка", 19, true);
         root.addView(batteryTitle);
-        root.addView(text("Вид батареи в круглом циферблате", 15, false));
+        root.addView(text("Вид батареи внизу виджета", 15, false));
         root.addView(spinner(Big.DIALS, "dial", 0));
         root.addView(toggle("Показывать проценты", "pct", true));
 

@@ -19,13 +19,13 @@ import android.graphics.Typeface;
 import android.view.View;
 import android.widget.RemoteViews;
 
-/** Большой виджет в стиле «flip-погода»: погода сверху, часы-карточки, 4 кнопки и круглый циферблат с батареей. */
+/** Большой виджет в стиле «flip-погода»: погода сверху, часы-карточки, 4 кнопки и батарея в выемке снизу. */
 final class Big {
     private static final int S = 240; // сторона картинки циферблата, px
     private static final int AMBER = 0xFFFFB347;
 
-    static final String[] DIALS = {"Сегменты по кругу", "Шар с жидкостью", "Батарейка с жидкостью",
-            "Кольцо из 5 сегментов", "Песочные часы", "10 цветных делений в ряд"};
+    static final String[] DIALS = {"10 делений, проценты под ними", "10 делений, проценты справа",
+            "Батарейка с жидкостью", "Шар с жидкостью", "Сегменты по кругу", "Кольцо из 5 сегментов", "Песочные часы"};
 
     static void update(Context c, int level, boolean charging) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
@@ -37,7 +37,7 @@ final class Big {
 
         // батарея в круглом циферблате
         int dial = Math.max(0, Math.min(DIALS.length - 1, st.getInt("dial", 0)));
-        v.setImageViewBitmap(R.id.orb, dial(level, charging, dial, st.getBoolean("pct", true)));
+        v.setImageViewBitmap(R.id.orb, battery(level, charging, dial, st.getBoolean("pct", true)));
 
         // время и дата
         boolean h24 = st.getBoolean("h24", true);
@@ -194,35 +194,66 @@ final class Big {
         return p;
     }
 
-    /** Круглый металлический циферблат с выбранным видом батареи внутри. */
-    static Bitmap dial(int level, boolean charging, int kind, boolean showPct) {
-        Bitmap bm = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+    /** Батарея в выемке внизу виджета: картинка 400×150 без круга. */
+    static Bitmap battery(int level, boolean charging, int kind, boolean showPct) {
+        final int w = 400, h = 150;
+        Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
-        float r = S / 2f;
-        // ободок
-        Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        rim.setShader(new LinearGradient(0, 0, S, S,
-                new int[]{0xFFE8EAEE, 0xFF7A7F88, 0xFF2A2D33, 0xFFC9CCD2}, new float[]{0, .4f, .75f, 1},
-                Shader.TileMode.CLAMP));
-        c.drawCircle(r, r, r - 2, rim);
-        // тёмное стекло внутри
-        Paint in = new Paint(Paint.ANTI_ALIAS_FLAG);
-        in.setShader(new RadialGradient(r, r * 0.75f, r, 0xFF2A313D, 0xFF0C1018, Shader.TileMode.CLAMP));
-        c.drawCircle(r, r, r - 14, in);
-        // содержимое в системе координат 100×100
+        if (kind <= 1) {
+            int n = lit(level, 10);
+            boolean right = kind == 1;
+            float areaW = right ? (showPct ? 262 : 380) : 380;
+            float x0 = right ? 10 : 10;
+            float barH = right ? 70 : 62;
+            float top = right ? (h - barH) / 2f : (showPct ? 14 : 44);
+            float pitch = areaW / 10f;
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            for (int i = 0; i < 10; i++) {
+                float x = x0 + i * pitch;
+                RectF rf = new RectF(x, top, x + pitch - 7, top + barH);
+                p.setColor(i < n ? segColor(i) : 0x24FFFFFF);
+                c.drawRoundRect(rf, 8, 8, p);
+                if (i < n) {
+                    p.setColor(0x47FFFFFF);
+                    c.drawRoundRect(new RectF(rf.left, rf.top, rf.right, rf.top + barH * 0.4f), 8, 8, p);
+                }
+            }
+            if (showPct) {
+                Paint t = fill(Color.WHITE);
+                t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+                t.setShadowLayer(3f, 0, 2, 0xAA000000);
+                String txt = level + "%";
+                if (right) {
+                    t.setTextSize(58);
+                    t.setTextAlign(Paint.Align.LEFT);
+                    c.drawText(txt, x0 + areaW + 8, h / 2f + 20, t);
+                } else {
+                    t.setTextSize(46);
+                    t.setTextAlign(Paint.Align.CENTER);
+                    c.drawText(txt, w / 2f + (charging ? 22 : 0), 134, t);
+                }
+            }
+            if (charging) {
+                Path b = new Path();
+                float bx = right ? w - 40 : w / 2f - 52, by = right ? h / 2f : 112;
+                b.moveTo(bx + 8, by - 22); b.lineTo(bx - 10, by + 4); b.lineTo(bx + 1, by + 4);
+                b.lineTo(bx - 4, by + 22); b.lineTo(bx + 14, by - 5); b.lineTo(bx + 3, by - 5); b.close();
+                c.drawPath(b, fill(Color.WHITE));
+            }
+            return bm;
+        }
         c.save();
-        float k = 1.8f;
-        c.translate(r - 50 * k, r - 50 * k);
+        float k = h / 100f;
+        c.translate((w - h) / 2f, 0);
         c.scale(k, k);
         switch (kind) {
-            case 1: orb(c, level, showPct); break;
-            case 2: liquidBattery(c, level, showPct); break;
-            case 3: ring5(c, level, showPct); break;
-            case 4: hourglass(c, level); break;
-            case 5: bars(c, level, showPct); break;
-            default: ringSegments(c, level, showPct); break;
+            case 3: orb(c, level, showPct); break;
+            case 4: ringSegments(c, level, showPct); break;
+            case 5: ring5(c, level, showPct); break;
+            case 6: hourglass(c, level); break;
+            default: liquidBattery(c, level, showPct); break;
         }
-        if (charging && kind != 4) bolt(c, kind == 1 ? 38 : 22);
+        if (charging && kind != 6) bolt(c, kind == 3 ? 38 : 22);
         c.restore();
         return bm;
     }
@@ -324,21 +355,6 @@ final class Big {
         Paint o = stroke(0xB3FFFFFF, 3);
         o.setStrokeJoin(Paint.Join.ROUND);
         c.drawPath(glass, o);
-    }
-
-    private static void bars(Canvas c, int level, boolean pct) {
-        int n = lit(level, 10);
-        for (int i = 0; i < 10; i++) {
-            float x = 14 + i * 7.2f;
-            RectF rf = new RectF(x, 36, x + 5.6f, 62);
-            if (i < n) {
-                c.drawRoundRect(rf, 1.8f, 1.8f, fill(segColor(i)));
-                c.drawRoundRect(new RectF(x, 36, x + 5.6f, 46), 1.8f, 1.8f, fill(0x47FFFFFF));
-            } else {
-                c.drawRoundRect(rf, 1.8f, 1.8f, fill(0x24FFFFFF));
-            }
-        }
-        if (pct) text(c, level + "%", 82, 14);
     }
 
     private static int lit(int level, int total) {
