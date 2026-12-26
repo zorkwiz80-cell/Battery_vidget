@@ -10,7 +10,6 @@
         android:id="@+id/bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="22dp"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
         android:src="@drawable/flip_panel" />
@@ -24,7 +23,7 @@
         android:paddingStart="12dp"
         android:paddingTop="8dp"
         android:paddingEnd="12dp"
-        android:paddingBottom="22dp">
+        android:paddingBottom="8dp">
 
         <FrameLayout
             android:id="@+id/clock"
@@ -55,7 +54,7 @@
                     android:id="@+id/time"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:autoSizeMaxTextSize="54sp"
+                    android:autoSizeMaxTextSize="48sp"
                     android:autoSizeMinTextSize="20sp"
                     android:autoSizeTextType="uniform"
                     android:fontFamily="sans-serif"
@@ -104,7 +103,7 @@
                     android:id="@+id/tmin"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:autoSizeMaxTextSize="54sp"
+                    android:autoSizeMaxTextSize="48sp"
                     android:autoSizeMinTextSize="20sp"
                     android:autoSizeTextType="uniform"
                     android:fontFamily="sans-serif"
@@ -198,7 +197,7 @@
                     android:fontFamily="sans-serif-light"
                     android:maxLines="1"
                     android:textColor="#FFFFFF"
-                    android:textSize="38sp" />
+                    android:textSize="34sp" />
 
                 <TextView
                     android:id="@+id/wcity"
@@ -212,8 +211,8 @@
 
             <ImageView
                 android:id="@+id/wicon"
-                android:layout_width="46dp"
-                android:layout_height="46dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:contentDescription="Погода" />
 
             <TextView
@@ -272,14 +271,14 @@
             android:layout_height="wrap_content"
             android:clipChildren="false"
             android:clipToPadding="false"
-            android:gravity="bottom"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="12dp"
                 android:orientation="horizontal">
 
         <LinearLayout
@@ -296,8 +295,8 @@
 
             <ImageView
                 android:id="@+id/bi1"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no" />
 
             <TextView
@@ -307,7 +306,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#DFE6F2"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -324,8 +323,8 @@
 
             <ImageView
                 android:id="@+id/bi2"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no" />
 
             <TextView
@@ -335,16 +334,15 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#DFE6F2"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
         </LinearLayout>
             </LinearLayout>
 
             <FrameLayout
                 android:id="@+id/batt"
-                android:layout_width="170dp"
-                android:layout_height="64dp"
-                android:layout_marginBottom="-24dp"
-                android:background="@drawable/flip_bulge"
+                android:layout_width="150dp"
+                android:layout_height="48dp"
+                android:layout_marginBottom="12dp"
                 android:paddingStart="10dp"
                 android:paddingTop="6dp"
                 android:paddingEnd="10dp"
@@ -362,7 +360,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="12dp"
                 android:orientation="horizontal">
 
         <LinearLayout
@@ -379,8 +377,8 @@
 
             <ImageView
                 android:id="@+id/bi3"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no" />
 
             <TextView
@@ -390,7 +388,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#DFE6F2"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -407,8 +405,8 @@
 
             <ImageView
                 android:id="@+id/bi4"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no" />
 
             <TextView
@@ -418,7 +416,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#DFE6F2"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
         </LinearLayout>
             </LinearLayout>
         </LinearLayout>
