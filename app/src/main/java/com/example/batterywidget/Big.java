@@ -194,18 +194,21 @@ final class Big {
         return p;
     }
 
-    /** Батарея в выемке внизу виджета: картинка 400×150 без круга. */
+    /** Батарея в выемке внизу виджета: картинка 640×200 без круга. */
     static Bitmap battery(int level, boolean charging, int kind, boolean showPct) {
-        final int w = 400, h = 150;
+        final int w = 640, h = 200;
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
         if (kind <= 1) {
+            // рисуем в логическом поле 400×125 и растягиваем в 1.6 раза
+            final int lw = 400, lh = 125;
+            c.scale(1.6f, 1.6f);
             int n = lit(level, 10);
             boolean right = kind == 1;
             float areaW = right ? (showPct ? 262 : 380) : 380;
             float x0 = right ? 10 : 10;
-            float barH = right ? 70 : 62;
-            float top = right ? (h - barH) / 2f : (showPct ? 14 : 44);
+            float barH = right ? 66 : 50;
+            float top = right ? (lh - barH) / 2f : (showPct ? 8 : 38);
             float pitch = areaW / 10f;
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             for (int i = 0; i < 10; i++) {
@@ -226,16 +229,16 @@ final class Big {
                 if (right) {
                     t.setTextSize(58);
                     t.setTextAlign(Paint.Align.LEFT);
-                    c.drawText(txt, x0 + areaW + 8, h / 2f + 20, t);
+                    c.drawText(txt, x0 + areaW + 8, lh / 2f + 20, t);
                 } else {
-                    t.setTextSize(46);
+                    t.setTextSize(44);
                     t.setTextAlign(Paint.Align.CENTER);
-                    c.drawText(txt, w / 2f + (charging ? 22 : 0), 134, t);
+                    c.drawText(txt, lw / 2f + (charging ? 22 : 0), 108, t);
                 }
             }
             if (charging) {
                 Path b = new Path();
-                float bx = right ? w - 40 : w / 2f - 52, by = right ? h / 2f : 112;
+                float bx = right ? lw - 40 : lw / 2f - 52, by = right ? lh / 2f : 86;
                 b.moveTo(bx + 8, by - 22); b.lineTo(bx - 10, by + 4); b.lineTo(bx + 1, by + 4);
                 b.lineTo(bx - 4, by + 22); b.lineTo(bx + 14, by - 5); b.lineTo(bx + 3, by - 5); b.close();
                 c.drawPath(b, fill(Color.WHITE));
